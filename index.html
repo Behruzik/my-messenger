@@ -919,7 +919,9 @@
     .call-remote-video { width:100%;height:100%;object-fit:cover; }
     .call-local-video { position:absolute;right:14px;bottom:14px;width:clamp(100px,24%,180px);aspect-ratio:3/4;object-fit:cover;border-radius:14px;border:1px solid rgba(255,255,255,.35);background:#222; }
     .call-controls { display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:8px; }
-    .call-control { width:54px;height:54px;border-radius:50%;background:#303642;color:#fff;display:grid;place-items:center;font-size:20px; }
+    .call-control { width:54px;height:54px;border-radius:50%;background:#303642;color:#fff;display:grid;place-items:center;border:1px solid rgba(255,255,255,.08);transition:background .18s ease,transform .18s ease; }
+    .call-control:hover { transform:translateY(-1px);background:#414957; }
+    .call-control svg { width:21px;height:21px;display:block; }
     .call-control.danger { background:#dc2626; }
     .call-control.accept { background:#16a34a; }
     .call-control.active { background:#fff;color:#111; }
@@ -1087,8 +1089,8 @@
             <div class="chat-header-title" id="chat-header-title">Чат</div>
             <div class="chat-header-sub" id="chat-header-sub">—</div>
           </div>
-          <button class="icon-btn" id="btn-audio-call" title="Голосовой звонок" aria-label="Голосовой звонок">☎</button>
-          <button class="icon-btn" id="btn-video-call" title="Видеозвонок" aria-label="Видеозвонок">▣</button>
+          <button class="icon-btn" id="btn-audio-call" title="Голосовой звонок" aria-label="Голосовой звонок"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4.8c0-.9.7-1.6 1.6-1.6h2.1c.7 0 1.3.5 1.5 1.2l.8 3.1c.2.7-.1 1.4-.7 1.8l-1.5 1.1a14 14 0 0 0 5.8 5.8l1.1-1.5c.4-.6 1.1-.9 1.8-.7l3.1.8c.7.2 1.2.8 1.2 1.5v2.1c0 .9-.7 1.6-1.6 1.6h-1C10.2 21 3 13.8 3 5.8v-1z"/></svg></button>
+          <button class="icon-btn" id="btn-video-call" title="Видеозвонок" aria-label="Видеозвонок"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="12.5" height="12" rx="2.5"/><path d="m15.5 10 5-3v10l-5-3z"/></svg></button>
           <button class="icon-btn" id="btn-chat-search" title="Поиск в переписке">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
           </button>
@@ -1132,11 +1134,6 @@
             <button class="icon-btn" type="button" id="btn-attach" title="Прикрепить фото">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
             </button>
-            <div class="composer-media-actions">
-              <button class="media-action" type="button" id="btn-voice-record" title="Удерживайте для записи голосового сообщения" aria-label="Записать голосовое">🎙</button>
-              <button class="media-action" type="button" id="btn-video-note" title="Удерживайте для записи видеосообщения" aria-label="Записать видеосообщение">◉</button>
-              <button class="media-action" type="button" id="btn-flip-media" title="Переключить камеру для видеосообщения" aria-label="Переключить камеру">↻</button>
-            </div>
             <div class="composer-box">
               <textarea id="msg-input" rows="1" placeholder="Написать сообщение..."></textarea>
             </div>
@@ -1337,7 +1334,7 @@
       appId: "1:151621397174:web:08a414ba242f7da452d417",
       // Firebase Console → Realtime Database → copy the database URL here.
       // Do not guess this value: it depends on the database region.
-      databaseURL: ""
+      databaseURL: "https://my-telegram-clone-d0ffb-default-rtdb.firebaseio.com/"
     };
 
     // Sole platform creator / owner account
@@ -2675,13 +2672,7 @@
       await setDoc(doc(db, "chats", chatId), { lastMessage: { text: kind === "audio" ? "Голосовое сообщение" : "Видеосообщение", sender: me, createdAt: serverTimestamp() }, typing: { [safeKey(me)]: { name: payload.senderName, at: 0 } } }, { merge: true });
       state.replyTo = null; updateComposerContext(); toast("Медиа отправлено", "success");
     }
-    $("btn-flip-media").onclick = async () => {
-      state.mediaFacingMode = state.mediaFacingMode === "user" ? "environment" : "user";
-      const track = state.mediaStream?.getVideoTracks()[0];
-      if (!track) { toast(state.mediaFacingMode === "user" ? "Фронтальная камера выбрана" : "Основная камера выбрана", "info", 1400); return; }
-      try { await track.applyConstraints({ facingMode: { ideal: state.mediaFacingMode } }); }
-      catch (e) { state.mediaFacingMode = state.mediaFacingMode === "user" ? "environment" : "user"; toast("Камеру не удалось переключить на этом устройстве", "warning"); }
-    };
+
     function bindHoldRecord(buttonId, kind) {
       const btn = $(buttonId); if (!btn) return;
       let started = false;
@@ -2690,8 +2681,6 @@
       const cancel = () => { if (!started) return; started = false; state.mediaPointerReleased = false; stopMediaCapture(true); };
       btn.addEventListener("contextmenu", e => e.preventDefault());
     }
-    bindHoldRecord("btn-voice-record", "audio");
-    bindHoldRecord("btn-video-note", "video");
 
     // ================= WEBRTC CALLS + FIREBASE REALTIME DATABASE SIGNALING =================
     let RTC_CONFIG = { iceServers: [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }] };
@@ -2704,6 +2693,18 @@
     }
     // For production, fetch TURN credentials from a trusted HTTPS/Callable Function; never paste TURN secrets here.
     function callStatusLabel(status) { return ({ calling:"Вызов…", ringing:"Входящий вызов", connecting:"Подключение…", connected:"На связи", declined:"Отклонён", missed:"Пропущен", ended:"Завершён", failed:"Ошибка соединения" })[status] || status || ""; }
+    function callIcon(name) {
+      const paths = {
+        accept: '<path d="M5 4.8c0-.9.7-1.6 1.6-1.6h2.1c.7 0 1.3.5 1.5 1.2l.8 3.1c.2.7-.1 1.4-.7 1.8l-1.5 1.1a14 14 0 0 0 5.8 5.8l1.1-1.5c.4-.6 1.1-.9 1.8-.7l3.1.8c.7.2 1.2.8 1.2 1.5v2.1c0 .9-.7 1.6-1.6 1.6h-1C10.2 21 3 13.8 3 5.8v-1z"/>',
+        decline: '<path d="m6 6 12 12M18 6 6 18"/>',
+        mic: '<rect x="9" y="2.5" width="6" height="12" rx="3"/><path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.5M9 21.5h6"/>',
+        camera: '<rect x="3" y="6" width="12.5" height="12" rx="2.5"/><path d="m15.5 10 5-3v10l-5-3z"/>',
+        flip: '<path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9A7 7 0 0 1 18 6l2 1M4 17l2 1a7 7 0 0 0 12.5-3"/>',
+        full: '<path d="M8 3H3v5M16 3h5v5M3 16v5h5M21 16v5h-5"/>',
+        hang: '<path d="M4.5 14.5a12 12 0 0 1 15 0l-2.2 3.2a1.5 1.5 0 0 1-1.9.5l-2-1a3 3 0 0 0-2.8 0l-2 1a1.5 1.5 0 0 1-1.9-.5z"/>'
+      };
+      return `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[name] || paths.decline}</svg>`;
+    }
     function renderCallScreen({ incoming = false, video = false, name = "Собеседник", photo = "" } = {}) {
       const root = $("call-root"); root.innerHTML = ""; root.classList.remove("hidden");
       const overlay = el("div", "call-overlay");
@@ -2724,14 +2725,14 @@
       const remoteAudio = document.createElement("audio"); remoteAudio.id = "call-remote-audio"; remoteAudio.autoplay = true; remoteAudio.playsInline = true; remoteAudio.className = "hidden"; card.appendChild(remoteAudio);
       const controls = el("div", "call-controls");
       if (incoming) {
-        const accept = el("button", "call-control accept", "☎"); accept.title = "Принять"; accept.onclick = () => acceptCall();
-        const decline = el("button", "call-control danger", "✕"); decline.title = "Отклонить"; decline.onclick = () => declineCall();
+        const accept = el("button", "call-control accept"); accept.innerHTML = callIcon("accept"); accept.title = "Принять"; accept.onclick = () => acceptCall();
+        const decline = el("button", "call-control danger"); decline.innerHTML = callIcon("decline"); decline.title = "Отклонить"; decline.onclick = () => declineCall();
         controls.append(accept, decline);
       } else {
-        const mic = el("button", "call-control", "🎙"); mic.title = "Микрофон"; mic.id = "call-mic-toggle"; mic.onclick = toggleCallMic;
+        const mic = el("button", "call-control"); mic.innerHTML = callIcon("mic"); mic.title = "Микрофон"; mic.id = "call-mic-toggle"; mic.onclick = toggleCallMic;
         controls.appendChild(mic);
-        if (video) { const cam = el("button", "call-control", "▣"); cam.title = "Камера"; cam.id = "call-cam-toggle"; cam.onclick = toggleCallCamera; controls.appendChild(cam); const flip = el("button", "call-control", "↻"); flip.title = "Переключить камеру"; flip.onclick = switchCallCamera; controls.appendChild(flip); const full = el("button", "call-control", "⛶"); full.title = "На весь экран"; full.onclick = toggleCallFullscreen; controls.appendChild(full); }
-        const hang = el("button", "call-control danger", "✕"); hang.title = "Завершить"; hang.onclick = () => endCall(true); controls.appendChild(hang);
+        if (video) { const cam = el("button", "call-control"); cam.innerHTML = callIcon("camera"); cam.title = "Камера"; cam.id = "call-cam-toggle"; cam.onclick = toggleCallCamera; controls.appendChild(cam); const flip = el("button", "call-control"); flip.innerHTML = callIcon("flip"); flip.title = "Переключить камеру"; flip.onclick = switchCallCamera; controls.appendChild(flip); const full = el("button", "call-control"); full.innerHTML = callIcon("full"); full.title = "На весь экран"; full.onclick = toggleCallFullscreen; controls.appendChild(full); }
+        const hang = el("button", "call-control danger"); hang.innerHTML = callIcon("hang"); hang.title = "Завершить"; hang.onclick = () => endCall(true); controls.appendChild(hang);
       }
       card.appendChild(controls); overlay.appendChild(card); root.appendChild(overlay);
       const stageEl = $("call-remote-video");
