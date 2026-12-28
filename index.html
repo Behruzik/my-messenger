@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Minimal Messenger</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --sidebar: #f5f5f7;
+      --border: #111111;
+      --text: #111111;
+      --muted: #6e6e73;
+      --accent: #007aff;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); height: 100vh; display: flex; overflow: hidden; }
+
+    /* Кнопки без скруглений с жесткой тенью при наведении */
+    button {
+      background: #fff;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 0;
+      padding: 10px 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.1s;
+    }
+    button:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 4px 4px 0 var(--border);
+    }
+    button:active { transform: translate(0, 0); box-shadow: none; }
+    button.primary { background: var(--text); color: #fff; }
+    button.primary:hover { box-shadow: 4px 4px 0 var(--accent); }
+
+    input {
+      border: 1.5px solid var(--border);
+      border-radius: 0;
+      padding: 10px;
+      outline: none;
+      width: 100%;
+      font-size: 14px;
+    }
+    input:focus { border-color: var(--accent); }
+
+    /* Экран входа */
+    #login-screen {
+      width: 100%; height: 100%; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 16px;
+    }
+    #login-screen h1 { font-size: 28px; letter-spacing: -0.5px; }
+
+    /* Основной интерфейс */
+    #app-screen { display: none; width: 100%; height: 100%; }
+
+    /* Левая панель */
+    .sidebar {
+      width: 320px; background: var(--sidebar); border-right: 1.5px solid var(--border);
+      display: flex; flex-direction: column; flex-shrink: 0;
+    }
+    .profile-bar {
+      padding: 14px; border-bottom: 1.5px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #fff;
+    }
+    .user-info { display: flex; align-items: center; gap: 10px; overflow: hidden; }
+    .user-info img { width: 34px; height: 34px; border: 1px solid var(--border); object-fit: cover; flex-shrink: 0; }
+    .user-info div { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .add-friend-box { padding: 12px; border-bottom: 1.5px solid var(--border); display: flex; gap: 6px; }
+    .friends-list { flex: 1; overflow-y: auto; }
+    .friend-item {
+      padding: 14px; border-bottom: 1px solid #dcdce0; cursor: pointer;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .friend-item:hover { background: #eaeaef; }
+    .friend-item.active { background: var(--text); color: #fff; }
+    .friend-item img { width: 36px; height: 36px; border: 1px solid var(--border); object-fit: cover; flex-shrink: 0; }
+    .friend-meta { overflow: hidden; }
+    .friend-meta strong, .friend-meta span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Правая панель (чат) */
+    .chat-area { flex: 1; display: flex; flex-direction: column; background: #fff; min-width: 0; }
+    .chat-header {
+      padding: 16px; border-bottom: 1.5px solid var(--border);
+      font-weight: 700; min-height: 63px; display: flex; align-items: center;
+    }
+    .messages {
+      flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;
+    }
+    .msg {
+      max-width: 65%; padding: 10px 14px; border: 1.5px solid var(--border);
+      font-size: 14px; line-height: 1.4; word-wrap: break-word; overflow-wrap: anywhere;
+    }
+    .msg.me { align-self: flex-end; background: var(--text); color: #fff; }
+    .msg.them { align-self: flex-start; background: var(--sidebar); color: var(--text); }
+    .msg-time { font-size: 10px; opacity: 0.6; margin-top: 4px; text-align: right; }
+
+    .chat-input {
+      padding: 14px; border-top: 1.5px solid var(--border); display: flex; gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Экран авторизации -->
+  <div id="login-screen">
+    <h1>MESSENGER // WEB</h1>
+    <p style="color: var(--muted); font-size: 14px;">Вход по аккаунту Google (Gmail)</p>
+    <button class="primary" id="btn-login">Войти через Google</button>
+  </div>
+
+  <!-- Экран мессенджера -->
+  <div id="app-screen">
+    <div class="sidebar">
+      <div class="profile-bar">
+        <div class="user-info">
+          <img id="my-avatar" src="" alt="" referrerpolicy="no-referrer" />
+          <div>
+            <strong id="my-name">Имя</strong><br />
+            <span id="my-email" style="color: var(--muted); font-size: 11px;">email</span>
+          </div>
+        </div>
+        <button id="btn-logout" style="padding: 6px 10px; font-size: 12px;">Выйти</button>
+      </div>
+
+      <form class="add-friend-box" id="add-friend-form">
+        <input type="email" id="friend-email-input" placeholder="Gmail друга..." />
+        <button type="submit" id="btn-add-friend">+</button>
+      </form>
+
+      <div class="friends-list" id="friends-list"></div>
+    </div>
+
+    <div class="chat-area">
+      <div class="chat-header" id="chat-header">Выберите друга из списка слева</div>
+      <div class="messages" id="messages"></div>
+      <form class="chat-input" id="msg-form" style="display: none;">
+        <input type="text" id="msg-input" placeholder="Написать сообщение..." autocomplete="off" />
+        <button type="submit" class="primary">Отправить</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Подключение Firebase SDK -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+    import { getFirestore, doc, setDoc, getDoc, collection, query, addDoc, onSnapshot, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+    // Твой config из скриншота (проверь apiKey на случай опечатки)
+    const firebaseConfig = {
+      apiKey: "AIzaSyDqOT7hgI_Eap0SXzdno4Mzzh-x8kvysCQ",
+      authDomain: "my-telegram-clone-d0ffb.firebaseapp.com",
+      projectId: "my-telegram-clone-d0ffb",
+      storageBucket: "my-telegram-clone-d0ffb.firebasestorage.app",
+      messagingSenderId: "151621397174",
+      appId: "1:151621397174:web:08a414ba242f7da452d417"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    const provider = new GoogleAuthProvider();
+
+    let currentUser = null;
+    let activeChatId = null;
+    let activeFriendEmail = null;
+    let unsubscribeMessages = null;
+    let unsubscribeFriends = null;
+
+    // Вход и выход
+    document.getElementById("btn-login").onclick = async () => {
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (err) {
+        console.error(err);
+        alert("Ошибка входа: " + err.message);
+      }
+    };
+
+    document.getElementById("btn-logout").onclick = () => signOut(auth);
+
+    // Отслеживание авторизации
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        currentUser = user;
+        const myEmail = user.email.toLowerCase();
+
+        document.getElementById("login-screen").style.display = "none";
+        document.getElementById("app-screen").style.display = "flex";
+        document.getElementById("my-name").textContent = user.displayName || myEmail;
+        document.getElementById("my-email").textContent = user.email;
+        document.getElementById("my-avatar").src = user.photoURL || "";
+
+        try {
+          await setDoc(doc(db, "users", myEmail), {
+            uid: user.uid,
+            name: user.displayName || myEmail,
+            email: myEmail,
+            photo: user.photoURL || ""
+          }, { merge: true });
+        } catch (err) {
+          console.error(err);
+          alert("Ошибка доступа к базе (Firestore): " + err.message);
+        }
+
+        loadFriends();
+      } else {
+        currentUser = null;
+        activeChatId = null;
+        activeFriendEmail = null;
+
+        if (unsubscribeMessages) { unsubscribeMessages(); unsubscribeMessages = null; }
+        if (unsubscribeFriends) { unsubscribeFriends(); unsubscribeFriends = null; }
+
+        document.getElementById("friends-list").innerHTML = "";
+        document.getElementById("messages").innerHTML = "";
+        document.getElementById("chat-header").textContent = "Выберите друга из списка слева";
+        document.getElementById("msg-form").style.display = "none";
+
+        document.getElementById("login-screen").style.display = "flex";
+        document.getElementById("app-screen").style.display = "none";
+      }
+    });
+
+    // Добавление друга по Gmail
+    document.getElementById("add-friend-form").onsubmit = async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+
+      const emailInput = document.getElementById("friend-email-input");
+      const targetEmail = emailInput.value.trim().toLowerCase();
+      const myEmail = currentUser.email.toLowerCase();
+
+      if (!targetEmail || targetEmail === myEmail) {
+        alert("Введите корректный Gmail другого пользователя.");
+        return;
+      }
+
+      try {
+        const userSnap = await getDoc(doc(db, "users", targetEmail));
+        if (!userSnap.exists()) {
+          alert("Пользователь с таким Gmail еще не входил в этот мессенджер!");
+          return;
+        }
+
+        const friendData = userSnap.data();
+
+        await setDoc(doc(db, "users", myEmail, "friends", targetEmail), friendData);
+        await setDoc(doc(db, "users", targetEmail, "friends", myEmail), {
+          uid: currentUser.uid,
+          name: currentUser.displayName || myEmail,
+          email: myEmail,
+          photo: currentUser.photoURL || ""
+        });
+
+        emailInput.value = "";
+      } catch (err) {
+        console.error(err);
+        alert("Не удалось добавить друга: " + err.message);
+      }
+    };
+
+    // Загрузка списка друзей в реальном времени
+    function loadFriends() {
+      if (unsubscribeFriends) unsubscribeFriends();
+
+      const friendsRef = collection(db, "users", currentUser.email.toLowerCase(), "friends");
+      unsubscribeFriends = onSnapshot(friendsRef, (snapshot) => {
+        const list = document.getElementById("friends-list");
+        list.innerHTML = "";
+
+        snapshot.forEach((docSnap) => {
+          const friend = docSnap.data();
+          const div = document.createElement("div");
+          div.className = "friend-item";
+          if (friend.email === activeFriendEmail) div.classList.add("active");
+
+          const img = document.createElement("img");
+          img.src = friend.photo || "";
+          img.alt = "";
+          img.referrerPolicy = "no-referrer";
+
+          const meta = document.createElement("div");
+          meta.className = "friend-meta";
+
+          const nameEl = document.createElement("strong");
+          nameEl.textContent = friend.name || friend.email;
+
+          const emailEl = document.createElement("span");
+          emailEl.style.fontSize = "11px";
+          emailEl.style.opacity = "0.7";
+          emailEl.textContent = friend.email;
+
+          meta.appendChild(nameEl);
+          meta.appendChild(emailEl);
+          div.appendChild(img);
+          div.appendChild(meta);
+
+          div.onclick = () => openChat(friend, div);
+          list.appendChild(div);
+        });
+      }, (err) => {
+        console.error(err);
+      });
+    }
+
+    // Открытие чата с выбранным другом
+    function openChat(friend, element) {
+      activeFriendEmail = friend.email;
+      document.querySelectorAll(".friend-item").forEach(el => el.classList.remove("active"));
+      element.classList.add("active");
+
+      document.getElementById("chat-header").textContent = `${friend.name || friend.email} (${friend.email})`;
+      document.getElementById("msg-form").style.display = "flex";
+
+      const emails = [currentUser.email.toLowerCase(), friend.email.toLowerCase()].sort();
+      activeChatId = `${emails[0]}_${emails[1]}`;
+
+      if (unsubscribeMessages) unsubscribeMessages();
+
+      const msgsRef = collection(db, "chats", activeChatId, "messages");
+      const q = query(msgsRef, orderBy("createdAt", "asc"));
+
+      unsubscribeMessages = onSnapshot(q, (snapshot) => {
+        const box = document.getElementById("messages");
+        box.innerHTML = "";
+
+        snapshot.forEach((docSnap) => {
+          const msg = docSnap.data();
+          const isMe = msg.sender === currentUser.email.toLowerCase();
+
+          const div = document.createElement("div");
+          div.className = `msg ${isMe ? "me" : "them"}`;
+
+          const textEl = document.createElement("div");
+          textEl.textContent = msg.text;
+          div.appendChild(textEl);
+
+          const timeEl = document.createElement("div");
+          timeEl.className = "msg-time";
+          if (msg.createdAt && typeof msg.createdAt.toDate === "function") {
+            const d = msg.createdAt.toDate();
+            timeEl.textContent = d.toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+          } else {
+            timeEl.textContent = "…";
+          }
+          div.appendChild(timeEl);
+
+          box.appendChild(div);
+        });
+
+        box.scrollTop = box.scrollHeight;
+      }, (err) => {
+        console.error(err);
+      });
+    }
+
+    // Отправка сообщения
+    document.getElementById("msg-form").onsubmit = async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("msg-input");
+      const text = input.value.trim();
+      if (!text || !activeChatId || !currentUser) return;
+
+      input.value = "";
+      try {
+        await addDoc(collection(db, "chats", activeChatId, "messages"), {
+          text: text,
+          sender: currentUser.email.toLowerCase(),
+          createdAt: serverTimestamp()
+        });
+      } catch (err) {
+        console.error(err);
+        input.value = text;
+        alert("Ошибка отправки: " + err.message);
+      }
+    };
+  </script>
+</body>
+</html>
