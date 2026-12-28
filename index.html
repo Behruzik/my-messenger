@@ -890,6 +890,52 @@
     .mobile-nav-btn.active { color: var(--accent); }
     .mobile-back-btn { display: none; }
 
+
+    /* NEXORA media and calling */
+    .composer-media-actions { display:flex; align-items:center; gap:4px; }
+    .media-action { width:38px;height:38px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--text-2);background:var(--surface-2);border:1px solid var(--border);touch-action:none; }
+    .media-action:hover { color:var(--accent);background:var(--accent-soft); }
+    .media-action.recording { color:#fff;background:#dc2626;animation:recordPulse 1.1s infinite; }
+    .media-action.recording-tool { background:var(--accent-soft);color:var(--accent); }
+    @keyframes recordPulse { 50% { box-shadow:0 0 0 7px rgba(220,38,38,.14); } }
+    .media-preview { display:flex;flex-direction:column;gap:12px; }
+    .media-preview audio { width:100%; }
+    .media-preview video { width:min(100%,300px);aspect-ratio:1;object-fit:cover;border-radius:50%;background:#111;align-self:center; }
+    .media-preview .preview-meta { color:var(--muted);font-size:12px;text-align:center; }
+    .voice-message { min-width:230px;display:flex;align-items:center;gap:9px; }
+    .voice-play { width:34px;height:34px;border-radius:50%;background:rgba(127,127,127,.18);display:grid;place-items:center;flex-shrink:0; }
+    .voice-track { flex:1;min-width:0; }
+    .voice-track audio { width:100%;height:28px; }
+    .voice-wave { display:flex;align-items:center;gap:2px;height:24px;overflow:hidden; }
+    .voice-wave i { width:3px;min-width:3px;border-radius:4px;background:currentColor;opacity:.55; }
+    .voice-duration { font-size:10px;opacity:.75; }
+    .video-note { width:190px;height:190px;border-radius:50%;object-fit:cover;background:#111;display:block;cursor:pointer; }
+    .call-overlay { position:fixed;inset:0;z-index:180;background:rgba(8,10,16,.94);color:#fff;display:flex;align-items:center;justify-content:center;padding:18px; }
+    .call-card { width:min(100%,440px);display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center; }
+    .call-avatar { width:104px;height:104px;border-radius:50%;object-fit:cover;background:#303642;display:grid;place-items:center;font-size:34px;font-weight:700; }
+    .call-status { color:#c5cad3;font-size:14px; }
+    .call-timer { font-variant-numeric:tabular-nums;color:#d8dce4;font-size:13px; }
+    .call-video-stage { width:min(100%,760px);height:min(68vh,560px);position:relative;background:#151922;border-radius:22px;overflow:hidden; }
+    .call-remote-video { width:100%;height:100%;object-fit:cover; }
+    .call-local-video { position:absolute;right:14px;bottom:14px;width:clamp(100px,24%,180px);aspect-ratio:3/4;object-fit:cover;border-radius:14px;border:1px solid rgba(255,255,255,.35);background:#222; }
+    .call-controls { display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:8px; }
+    .call-control { width:54px;height:54px;border-radius:50%;background:#303642;color:#fff;display:grid;place-items:center;font-size:20px; }
+    .call-control.danger { background:#dc2626; }
+    .call-control.accept { background:#16a34a; }
+    .call-control.active { background:#fff;color:#111; }
+    .call-label { font-size:11px;color:#c5cad3; }
+    .call-control-wrap { display:flex;flex-direction:column;align-items:center;gap:5px; }
+    .call-top-actions { position:absolute;top:14px;right:14px; }
+    .call-close { color:#fff;font-size:22px;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.12); }
+    @media (max-width:780px) {
+      .composer-media-actions { gap:2px; }
+      .media-action { width:34px;height:34px; }
+      .video-note { width:160px;height:160px; }
+      .call-video-stage { height:62vh;border-radius:16px; }
+      .call-card.video-mode { width:100%; }
+    }
+    @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration:.01ms !important;transition-duration:.01ms !important; } }
+
     @media (max-width: 1120px) {
       .info-panel { position: fixed; top: 0; right: 0; bottom: 0; z-index: 40; box-shadow: var(--shadow-lg); }
     }
@@ -912,6 +958,11 @@
       .panel-view { padding: 16px; }
       .info-panel { width: 100%; border-left: none; }
     }
+    /* Smooth, restrained interaction polish */
+    .list-item,.nav-tab,.btn,.icon-btn,.send-btn,.media-action,.msg-bubble,.card,.auth-card { transition: background-color .18s ease,border-color .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease; }
+    .list-item:active,.btn:active,.media-action:active { transform:scale(.98); }
+    .msg-row { animation:messageIn .2s ease both; }
+    @keyframes messageIn { from { opacity:0;transform:translateY(5px); } to { opacity:1;transform:translateY(0); } }
   </style>
 </head>
 <body>
@@ -1036,6 +1087,8 @@
             <div class="chat-header-title" id="chat-header-title">Чат</div>
             <div class="chat-header-sub" id="chat-header-sub">—</div>
           </div>
+          <button class="icon-btn" id="btn-audio-call" title="Голосовой звонок" aria-label="Голосовой звонок">☎</button>
+          <button class="icon-btn" id="btn-video-call" title="Видеозвонок" aria-label="Видеозвонок">▣</button>
           <button class="icon-btn" id="btn-chat-search" title="Поиск в переписке">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
           </button>
@@ -1079,6 +1132,11 @@
             <button class="icon-btn" type="button" id="btn-attach" title="Прикрепить фото">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
             </button>
+            <div class="composer-media-actions">
+              <button class="media-action" type="button" id="btn-voice-record" title="Удерживайте для записи голосового сообщения" aria-label="Записать голосовое">🎙</button>
+              <button class="media-action" type="button" id="btn-video-note" title="Удерживайте для записи видеосообщения" aria-label="Записать видеосообщение">◉</button>
+              <button class="media-action" type="button" id="btn-flip-media" title="Переключить камеру для видеосообщения" aria-label="Переключить камеру">↻</button>
+            </div>
             <div class="composer-box">
               <textarea id="msg-input" rows="1" placeholder="Написать сообщение..."></textarea>
             </div>
@@ -1252,6 +1310,7 @@
 
   <div id="modal-root" class="hidden"></div>
   <div id="lightbox-root" class="hidden"></div>
+  <div id="call-root" class="hidden"></div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
@@ -1265,6 +1324,9 @@
       collection, query, where, orderBy, limit, onSnapshot, serverTimestamp,
       arrayUnion, arrayRemove
     } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+    import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
+    import { getDatabase, ref as rtdbRef, push, set as rtdbSet, onValue, onChildAdded, onDisconnect, remove as rtdbRemove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+    import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-functions.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDqOT7hgI_Eap0SXzdno4Mzzh-x8kvysCQ",
@@ -1272,7 +1334,10 @@
       projectId: "my-telegram-clone-d0ffb",
       storageBucket: "my-telegram-clone-d0ffb.firebasestorage.app",
       messagingSenderId: "151621397174",
-      appId: "1:151621397174:web:08a414ba242f7da452d417"
+      appId: "1:151621397174:web:08a414ba242f7da452d417",
+      // Firebase Console → Realtime Database → copy the database URL here.
+      // Do not guess this value: it depends on the database region.
+      databaseURL: ""
     };
 
     // Sole platform creator / owner account
@@ -1281,6 +1346,9 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = getFirestore(app);
+    const storage = getStorage(app);
+    const rtdb = firebaseConfig.databaseURL ? getDatabase(app, firebaseConfig.databaseURL) : null;
+    const functions = getFunctions(app, "europe-west1");
     const googleProvider = new GoogleAuthProvider();
 
     const state = {
@@ -1307,12 +1375,36 @@
       unsubs: [],
       unsubMessages: null,
       unsubChatDoc: null,
+      unsubReadReceipts: null,
+      activeReadReceipts: [],
       heartbeatTimer: null,
       presenceRefreshTimer: null,
       typingTimeout: null,
       lastTypingSentAt: 0,
       searchTimer: null,
-      lastNotifiedKey: null
+      lastNotifiedKey: null,
+      callUnsub: null,
+      activeCall: null,
+      callPeer: null,
+      callLocalStream: null,
+      callRemoteStream: null,
+      callTimer: null,
+      callStartedAt: 0,
+      callCandidateUnsubs: [],
+      mediaRecorder: null,
+      mediaStream: null,
+      mediaChunks: [],
+      mediaKind: null,
+      mediaStartedAt: 0,
+      mediaPreviewUrl: null,
+      mediaDuration: 0,
+      mediaFacingMode: "user",
+      mediaPressTimer: null,
+      mediaUploadBusy: false,
+      sessionId: null,
+      sessionUnsubs: new Map(),
+      mediaPointerReleased: false,
+      mediaPermissionReady: { audio: false, video: false }
     };
 
     const QUICK_REACTIONS = ["👍", "❤️", "😂", "🔥", "😮", "😢"];
@@ -1407,6 +1499,7 @@
     // More reliable realtime presence check (75s window, 20s heartbeat)
     function isOnline(p) {
       if (!p || p.showOnline === false) return false;
+      if (typeof p.sessionsOnline === "boolean") return p.sessionsOnline;
       const last = tsMs(p.lastSeen);
       return p.online === true && last > 0 && (Date.now() - last < 75_000);
     }
@@ -1591,6 +1684,7 @@
     };
 
     // ================= BOOT =================
+    if (!rtdb) console.warn("NEXORA: add the Realtime Database URL from Firebase Console to firebaseConfig.databaseURL to enable calls.");
     onAuthStateChanged(auth, async (user) => {
       cleanupAll();
       if (!user) {
@@ -1609,6 +1703,7 @@
       try {
         await ensureProfile(user);
         startPresence();
+        listenForIncomingCalls();
         subscribeData();
         initSettings();
         setNav("chats");
@@ -1709,22 +1804,28 @@
 
     function startPresence() {
       const myEmail = normEmail(state.user.email);
-      const sendPing = (online) => {
+      state.sessionId = localStorage.getItem("nexora_session_id");
+      if (!state.sessionId) {
+        state.sessionId = (crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}_${Math.random().toString(36).slice(2)}`).replace(/[^a-zA-Z0-9_-]/g, "");
+        localStorage.setItem("nexora_session_id", state.sessionId);
+      }
+      const sessionRef = doc(db, "users", myEmail, "sessions", state.sessionId);
+      const ping = () => {
         if (!state.user) return;
-        setDoc(doc(db, "users", myEmail), { online, lastSeen: serverTimestamp() }, { merge: true }).catch(() => {});
+        setDoc(sessionRef, { online: !document.hidden, lastSeen: serverTimestamp(), uid: state.user.uid, userAgent: navigator.userAgent.slice(0, 120) }, { merge: true }).catch(() => {});
       };
-      sendPing(true);
-      state.heartbeatTimer = setInterval(() => sendPing(!document.hidden), 20_000);
-      // Periodically refresh UI so typing indicator expires & online status stays accurate
+      ping();
+      state.heartbeatTimer = setInterval(() => { if (!document.hidden) ping(); }, 20_000);
       state.presenceRefreshTimer = setInterval(() => {
         if (state.activeChatId) updateChatHeader();
         if (state.nav === "chats") renderChatsList();
       }, 2500);
-
-      document.addEventListener("visibilitychange", () => sendPing(!document.hidden));
-      window.addEventListener("focus", () => sendPing(true));
-      window.addEventListener("pageshow", () => sendPing(true));
-      window.addEventListener("pagehide", () => sendPing(false));
+      document.addEventListener("visibilitychange", ping);
+      window.addEventListener("focus", ping);
+      window.addEventListener("pageshow", ping);
+      window.addEventListener("pagehide", () => {
+        setDoc(sessionRef, { online: false, lastSeen: serverTimestamp() }, { merge: true }).catch(() => {});
+      });
     }
 
     function cleanupAll() {
@@ -1732,10 +1833,17 @@
       state.unsubs = [];
       state.userUnsubs.forEach((u) => u && u());
       state.userUnsubs.clear();
+      state.sessionUnsubs.forEach(u => u && u()); state.sessionUnsubs.clear();
       if (state.unsubMessages) { state.unsubMessages(); state.unsubMessages = null; }
       if (state.unsubChatDoc) { state.unsubChatDoc(); state.unsubChatDoc = null; }
+      if (state.unsubReadReceipts) { state.unsubReadReceipts(); state.unsubReadReceipts = null; }
+      state.activeReadReceipts = [];
       clearInterval(state.heartbeatTimer);
       clearInterval(state.presenceRefreshTimer);
+      if (state.callUnsub) { state.callUnsub(); state.callUnsub = null; }
+      state.pendingIncomingCall = null;
+      if (state.activeCall) endCall(false).catch(() => {});
+      stopMediaCapture(true);
     }
 
     // LIVE subscription to any user's presence/profile (fixes stale "был в 17:10"!)
@@ -1744,18 +1852,28 @@
       if (!e || state.userUnsubs.has(e)) return;
       const unsub = onSnapshot(doc(db, "users", e), (snap) => {
         if (!snap.exists()) return;
-        const data = { ...snap.data(), email: e };
+        const previous = state.usersCache.get(e) || {};
+        const data = { ...snap.data(), email: e, ...(typeof previous.sessionsOnline === "boolean" ? { sessionsOnline: previous.sessionsOnline } : {}) };
         state.usersCache.set(e, data);
-        if (state.activeChatId && state.activeChat?.type === "direct") {
-          const other = getOther(state.activeChat);
-          if (other?.email === e) {
-            updateChatHeader();
-            if (state.infoOpen) renderInfoPanel();
-          }
+        if (state.activeChatId && state.activeChat?.type === "direct" && getOther(state.activeChat)?.email === e) {
+          updateChatHeader(); if (state.infoOpen) renderInfoPanel();
         }
         if (state.nav === "chats") renderChatsList();
       });
       state.userUnsubs.set(e, unsub);
+      const sessionUnsub = onSnapshot(collection(db, "users", e, "sessions"), snap => {
+        let online = false, latest = 0;
+        snap.forEach(d => {
+          const v = d.data(), ms = tsMs(v.lastSeen);
+          if (ms > latest) latest = ms;
+          if (v.online === true && ms > 0 && Date.now() - ms < 75_000) online = true;
+        });
+        const prior = state.usersCache.get(e) || { email: e };
+        state.usersCache.set(e, { ...prior, sessionsOnline: online, online, lastSeen: latest || prior.lastSeen });
+        if (state.activeChatId && state.activeChat?.type === "direct" && getOther(state)?.email === e) updateChatHeader();
+        if (state.nav === "chats") renderChatsList();
+      });
+      state.sessionUnsubs.set(e, sessionUnsub);
     }
 
     // ================= DATA SUBSCRIPTIONS =================
@@ -2208,6 +2326,14 @@
         state.activeChat = { id: snap.id, ...snap.data() };
         updateChatHeader();
         updatePinnedBar();
+        renderMessages();
+      });
+
+      if (state.unsubReadReceipts) state.unsubReadReceipts();
+      state.activeReadReceipts = [];
+      state.unsubReadReceipts = onSnapshot(collection(db, "chats", chat.id, "readReceipts"), snap => {
+        state.activeReadReceipts = snap.docs.map(d => ({ uid: d.id, ...d.data() }));
+        if (state.activeChatId === chat.id) renderMessages();
       });
 
       if (state.unsubMessages) state.unsubMessages();
@@ -2224,7 +2350,9 @@
 
     function markRead(chatId) {
       if (!state.user) return;
-      setDoc(doc(db, "users", normEmail(state.user.email), "chatPrefs", chatId), { lastReadAt: serverTimestamp() }, { merge: true }).catch(() => {});
+      const me = normEmail(state.user.email);
+      setDoc(doc(db, "users", me, "chatPrefs", chatId), { lastReadAt: serverTimestamp() }, { merge: true }).catch(() => {});
+      if (state.activeChat?.type === "direct") setDoc(doc(db, "chats", chatId, "readReceipts", state.user.uid), { email: me, lastReadAt: serverTimestamp() }, { merge: true }).catch(() => {});
     }
 
     function updateChatHeader() {
@@ -2322,12 +2450,30 @@
           img.className = "msg-image"; img.src = msg.image; img.onclick = () => openLightbox(msg.image);
           bubble.appendChild(img);
         }
+        if (msg.type === "audio" && msg.mediaUrl) {
+          const wrap = el("div", "voice-message");
+          const play = el("button", "voice-play", "▶"); play.type = "button";
+          const track = el("div", "voice-track");
+          const audio = document.createElement("audio"); audio.controls = true; audio.preload = "metadata"; audio.src = msg.mediaUrl; audio.setAttribute("aria-label", "Голосовое сообщение");
+          const wave = el("div", "voice-wave");
+          const seed = String(msg.id || msg.duration || "voice").split("").reduce((a,c) => a + c.charCodeAt(0), 0);
+          const peaks = Array.isArray(msg.waveform) && msg.waveform.length ? msg.waveform : Array.from({ length: 34 }, (_, i) => .15 + ((seed * (i + 7) * 13) % 80) / 100);
+          peaks.forEach(peak => { const bar = el("i"); bar.style.height = `${5 + Math.round(Math.max(.08, Math.min(1, Number(peak) || .08)) * 20)}px`; wave.appendChild(bar); });
+          track.appendChild(wave); track.appendChild(audio); track.appendChild(el("div", "voice-duration", formatDuration(msg.duration)));
+          play.onclick = () => { if (audio.paused) audio.play().catch(() => {}); else audio.pause(); };
+          audio.onplay = () => play.textContent = "Ⅱ"; audio.onpause = () => play.textContent = "▶";
+          wrap.append(play, track); bubble.appendChild(wrap);
+        }
+        if (msg.type === "video" && msg.mediaUrl) {
+          const video = document.createElement("video"); video.className = "video-note"; video.src = msg.mediaUrl; video.controls = true; video.playsInline = true; video.preload = "metadata"; video.setAttribute("aria-label", "Круглое видеосообщение");
+          bubble.appendChild(video); bubble.appendChild(el("div", "voice-duration", formatDuration(msg.duration)));
+        }
         if (msg.text) bubble.appendChild(el("div", "", msg.text));
 
         const meta = el("div", "msg-meta");
         if (msg.edited) meta.appendChild(el("span", "", "изм."));
         meta.appendChild(el("span", "", fmtTime(msg.createdAt) || "…"));
-        if (isMe) meta.appendChild(el("span", "", msg.createdAt ? "✓✓" : "○"));
+        if (isMe) meta.appendChild(el("span", "", msg.createdAt ? (messageWasRead(msg, state.activeChatId) ? "✓✓ Прочитано" : "✓✓") : "○"));
         bubble.appendChild(meta);
         bubble.onclick = () => {
           document.querySelectorAll(".msg-row.show-actions").forEach((r) => { if (r !== row) r.classList.remove("show-actions"); });
@@ -2412,6 +2558,384 @@
     }
     $("btn-cancel-context").onclick = () => { state.replyTo = null; state.editingMsg = null; updateComposerContext(); };
 
+    // ================= VOICE / VIDEO MESSAGES =================
+    const MEDIA_LIMITS = { audioMs: 120_000, videoMs: 60_000, maxBytes: 18 * 1024 * 1024 };
+    function mediaMime(kind) {
+      const candidates = kind === "audio"
+        ? ["audio/webm;codecs=opus", "audio/webm", "audio/mp4"]
+        : ["video/webm;codecs=vp8,opus", "video/webm", "video/mp4"];
+      return candidates.find((m) => window.MediaRecorder?.isTypeSupported?.(m)) || "";
+    }
+    async function startMediaCapture(kind) {
+      if (!state.activeChatId || state.activeChat?.type === "saved") return toast("Выберите обычный чат", "warning");
+      if (state.activeChat?.type === "channel" && !(state.activeChat.admins || []).includes(normEmail(state.user.email)) && state.activeChat.owner !== normEmail(state.user.email)) return toast("В этом канале нельзя отправлять сообщения", "warning");
+      if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) return toast("Браузер не поддерживает запись медиа", "error");
+      try {
+        const constraints = kind === "audio"
+          ? { audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }
+          : { audio: true, video: { facingMode: state.mediaFacingMode, width: { ideal: 480 }, height: { ideal: 480 } } };
+        if (!state.mediaPermissionReady[kind]) {
+          const permissionStream = await navigator.mediaDevices.getUserMedia(constraints);
+          permissionStream.getTracks().forEach(t => t.stop());
+          state.mediaPermissionReady[kind] = true;
+          if (state.mediaPointerReleased) { toast("Доступ разрешён. Удерживайте кнопку ещё раз для записи.", "success", 2600); return; }
+        }
+        state.mediaKind = kind;
+        state.mediaStream = await navigator.mediaDevices.getUserMedia(constraints);
+        if (kind === "video") {
+          const v = document.createElement("video"); v.autoplay = true; v.muted = true; v.playsInline = true; v.srcObject = state.mediaStream;
+          state.mediaLivePreview = v;
+        }
+        const mimeType = mediaMime(kind);
+        state.mediaRecorder = new MediaRecorder(state.mediaStream, mimeType ? { mimeType } : undefined);
+        state.mediaChunks = [];
+        state.mediaStartedAt = Date.now();
+        state.mediaRecorder.ondataavailable = (e) => { if (e.data?.size) state.mediaChunks.push(e.data); };
+        state.mediaRecorder.onerror = () => { stopMediaCapture(true); toast("Не удалось записать сообщение", "error"); };
+        state.mediaRecorder.onstop = () => showMediaPreview(kind);
+        state.mediaRecorder.start(250);
+        if (state.mediaPointerReleased) { state.mediaPointerReleased = false; stopMediaCapture(false); return; }
+        const btn = $(kind === "audio" ? "btn-voice-record" : "btn-video-note");
+        btn?.classList.add("recording");
+        btn?.setAttribute("aria-label", "Остановить запись");
+        const max = kind === "audio" ? MEDIA_LIMITS.audioMs : MEDIA_LIMITS.videoMs;
+        state.mediaStopTimer = setTimeout(() => stopMediaCapture(false), max);
+      } catch (err) {
+        stopMediaCapture(true);
+        const msg = err.name === "NotAllowedError" ? "Разрешите доступ к микрофону и камере в браузере" : (err.message || "Ошибка доступа к устройству");
+        toast(msg, "error", 5000);
+      }
+    }
+    function stopMediaCapture(cancel = false) {
+      clearTimeout(state.mediaStopTimer);
+      const rec = state.mediaRecorder;
+      if (rec && rec.state !== "inactive") {
+        if (cancel) { rec.onstop = null; try { rec.stop(); } catch {} }
+        else { try { rec.stop(); } catch {} }
+      }
+      state.mediaRecorder = null;
+      state.mediaStream?.getTracks().forEach(t => t.stop());
+      state.mediaStream = null;
+      ["btn-voice-record", "btn-video-note"].forEach(id => { $(id)?.classList.remove("recording"); $(id)?.setAttribute("aria-label", "Записать сообщение"); });
+
+      if (cancel) { state.mediaChunks = []; state.mediaKind = null; }
+    }
+    function showMediaPreview(kind) {
+      const mime = state.mediaChunks[0]?.type || (kind === "audio" ? "audio/webm" : "video/webm");
+      const blob = new Blob(state.mediaChunks, { type: mime });
+      state.mediaDuration = Math.max(1, Math.round((Date.now() - state.mediaStartedAt) / 1000));
+      state.mediaChunks = [];
+      if (!blob.size) return toast("Запись пустая — попробуйте ещё раз", "warning");
+      if (blob.size > MEDIA_LIMITS.maxBytes) return toast("Файл слишком большой (максимум 18 МБ)", "warning");
+      if (state.mediaPreviewUrl) URL.revokeObjectURL(state.mediaPreviewUrl);
+      state.mediaPreviewUrl = URL.createObjectURL(blob);
+      const body = el("div", "media-preview");
+      if (kind === "audio") {
+        const audio = document.createElement("audio"); audio.controls = true; audio.src = state.mediaPreviewUrl; body.appendChild(audio);
+      } else {
+        const video = document.createElement("video"); video.controls = true; video.playsInline = true; video.src = state.mediaPreviewUrl; body.appendChild(video);
+      }
+      body.appendChild(el("div", "preview-meta", `${kind === "audio" ? "Голосовое сообщение" : "Видеосообщение"} · ${formatDuration(state.mediaDuration)} · ${(blob.size / 1024 / 1024).toFixed(1)} МБ`));
+      const cancel = el("button", "btn btn-secondary", "Отмена"); cancel.onclick = () => { closeModal(); clearMediaPreview(); };
+      const send = el("button", "btn btn-primary", "Отправить"); send.onclick = async () => { send.disabled = true; try { await uploadMediaMessage(blob, kind, state.mediaDuration); closeModal(); clearMediaPreview(); } catch (e) { toast("Не удалось отправить: " + e.message, "error", 5000); send.disabled = false; } };
+      showModal({ title: kind === "audio" ? "Прослушать запись" : "Предпросмотр видео", body, buttons: [cancel, send], maxWidth: "380px" });
+    }
+    function clearMediaPreview() { if (state.mediaPreviewUrl) URL.revokeObjectURL(state.mediaPreviewUrl); state.mediaPreviewUrl = null; state.mediaKind = null; state.mediaDuration = 0; }
+    function formatDuration(seconds) { const s = Math.max(0, Math.floor(seconds || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; }
+    async function makeAudioWaveform(blob, bars = 34) {
+      let ctx;
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return [];
+        ctx = new AudioCtx();
+        const decoded = await ctx.decodeAudioData(await blob.arrayBuffer());
+        const channel = decoded.getChannelData(0), step = Math.max(1, Math.floor(channel.length / bars));
+        const peaks = [];
+        for (let i = 0; i < bars; i++) {
+          let sum = 0, count = 0;
+          for (let j = i * step; j < Math.min(channel.length, (i + 1) * step); j += 8) { sum += Math.abs(channel[j]); count++; }
+          peaks.push(Math.max(.08, Math.min(1, count ? sum / count * 3.2 : .08)));
+        }
+        return peaks;
+      } catch { return []; }
+      finally { try { await ctx?.close(); } catch {} }
+    }
+    async function uploadMediaMessage(blob, kind, duration) {
+      if (!state.user || !state.activeChatId) throw new Error("Чат не выбран");
+      const chatId = state.activeChatId, me = normEmail(state.user.email);
+      const waveform = kind === "audio" ? await makeAudioWaveform(blob) : null;
+      const ext = blob.type.includes("mp4") ? "mp4" : "webm";
+      const id = `${Date.now()}_${Math.random().toString(36).slice(2, 9)}`;
+      const path = `chat-media/${chatId}/${me.replace(/[^a-z0-9]/g, "_")}/${id}.${ext}`;
+      const fileRef = storageRef(storage, path);
+      await uploadBytes(fileRef, blob, { contentType: blob.type, customMetadata: { chatId, senderUid: state.user.uid, kind } });
+      const url = await getDownloadURL(fileRef);
+      const payload = { type: kind, mediaUrl: url, storagePath: path, duration, ...(waveform?.length ? { waveform } : {}), size: blob.size, mimeType: blob.type, sender: me, senderUid: state.user.uid, senderName: state.profile?.name || me.split("@")[0], replyTo: state.replyTo || null, reactions: {}, createdAt: serverTimestamp() };
+      await addDoc(collection(db, "chats", chatId, "messages"), payload);
+      await setDoc(doc(db, "chats", chatId), { lastMessage: { text: kind === "audio" ? "Голосовое сообщение" : "Видеосообщение", sender: me, createdAt: serverTimestamp() }, typing: { [safeKey(me)]: { name: payload.senderName, at: 0 } } }, { merge: true });
+      state.replyTo = null; updateComposerContext(); toast("Медиа отправлено", "success");
+    }
+    $("btn-flip-media").onclick = async () => {
+      state.mediaFacingMode = state.mediaFacingMode === "user" ? "environment" : "user";
+      const track = state.mediaStream?.getVideoTracks()[0];
+      if (!track) { toast(state.mediaFacingMode === "user" ? "Фронтальная камера выбрана" : "Основная камера выбрана", "info", 1400); return; }
+      try { await track.applyConstraints({ facingMode: { ideal: state.mediaFacingMode } }); }
+      catch (e) { state.mediaFacingMode = state.mediaFacingMode === "user" ? "environment" : "user"; toast("Камеру не удалось переключить на этом устройстве", "warning"); }
+    };
+    function bindHoldRecord(buttonId, kind) {
+      const btn = $(buttonId); if (!btn) return;
+      let started = false;
+      btn.addEventListener("pointerdown", async (e) => { e.preventDefault(); if (started) return; started = true; state.mediaPointerReleased = false; document.addEventListener("pointerup", finish, { once: true }); document.addEventListener("pointercancel", cancel, { once: true }); await startMediaCapture(kind); });
+      const finish = (e) => { if (!started) return; e?.preventDefault?.(); started = false; state.mediaPointerReleased = true; if (state.mediaRecorder?.state === "recording" && state.mediaKind === kind) { state.mediaPointerReleased = false; stopMediaCapture(false); } };
+      const cancel = () => { if (!started) return; started = false; state.mediaPointerReleased = false; stopMediaCapture(true); };
+      btn.addEventListener("contextmenu", e => e.preventDefault());
+    }
+    bindHoldRecord("btn-voice-record", "audio");
+    bindHoldRecord("btn-video-note", "video");
+
+    // ================= WEBRTC CALLS + FIREBASE REALTIME DATABASE SIGNALING =================
+    let RTC_CONFIG = { iceServers: [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }] };
+    async function loadIceConfig() {
+      try {
+        const result = await httpsCallable(functions, "getIceConfig")({});
+        if (Array.isArray(result.data?.iceServers) && result.data.iceServers.length) RTC_CONFIG = { iceServers: result.data.iceServers };
+      } catch (e) { console.info("TURN config unavailable; using STUN only", e?.message || e); }
+      return RTC_CONFIG;
+    }
+    // For production, fetch TURN credentials from a trusted HTTPS/Callable Function; never paste TURN secrets here.
+    function callStatusLabel(status) { return ({ calling:"Вызов…", ringing:"Входящий вызов", connecting:"Подключение…", connected:"На связи", declined:"Отклонён", missed:"Пропущен", ended:"Завершён", failed:"Ошибка соединения" })[status] || status || ""; }
+    function renderCallScreen({ incoming = false, video = false, name = "Собеседник", photo = "" } = {}) {
+      const root = $("call-root"); root.innerHTML = ""; root.classList.remove("hidden");
+      const overlay = el("div", "call-overlay");
+      const card = el("div", `call-card ${video ? "video-mode" : ""}`);
+      if (incoming || !video) {
+        const av = el("div", "call-avatar");
+        if (photo) { const img = document.createElement("img"); img.src = photo; img.className = "call-avatar"; av.replaceWith(img); card.appendChild(img); } else { av.textContent = initials(name); card.appendChild(av); }
+      }
+      card.appendChild(el("h2", "", name));
+      const status = el("div", "call-status", incoming ? "Входящий вызов" : "Вызов…"); status.id = "call-status"; card.appendChild(status);
+      const timer = el("div", "call-timer", ""); timer.id = "call-timer"; card.appendChild(timer);
+      if (video && !incoming) {
+        const stage = el("div", "call-video-stage");
+        const remote = document.createElement("video"); remote.className = "call-remote-video"; remote.autoplay = true; remote.playsInline = true; remote.id = "call-remote-video";
+        const local = document.createElement("video"); local.className = "call-local-video"; local.autoplay = true; local.muted = true; local.playsInline = true; local.id = "call-local-video";
+        stage.append(remote, local); card.appendChild(stage);
+      }
+      const remoteAudio = document.createElement("audio"); remoteAudio.id = "call-remote-audio"; remoteAudio.autoplay = true; remoteAudio.playsInline = true; remoteAudio.className = "hidden"; card.appendChild(remoteAudio);
+      const controls = el("div", "call-controls");
+      if (incoming) {
+        const accept = el("button", "call-control accept", "☎"); accept.title = "Принять"; accept.onclick = () => acceptCall();
+        const decline = el("button", "call-control danger", "✕"); decline.title = "Отклонить"; decline.onclick = () => declineCall();
+        controls.append(accept, decline);
+      } else {
+        const mic = el("button", "call-control", "🎙"); mic.title = "Микрофон"; mic.id = "call-mic-toggle"; mic.onclick = toggleCallMic;
+        controls.appendChild(mic);
+        if (video) { const cam = el("button", "call-control", "▣"); cam.title = "Камера"; cam.id = "call-cam-toggle"; cam.onclick = toggleCallCamera; controls.appendChild(cam); const flip = el("button", "call-control", "↻"); flip.title = "Переключить камеру"; flip.onclick = switchCallCamera; controls.appendChild(flip); const full = el("button", "call-control", "⛶"); full.title = "На весь экран"; full.onclick = toggleCallFullscreen; controls.appendChild(full); }
+        const hang = el("button", "call-control danger", "✕"); hang.title = "Завершить"; hang.onclick = () => endCall(true); controls.appendChild(hang);
+      }
+      card.appendChild(controls); overlay.appendChild(card); root.appendChild(overlay);
+      const stageEl = $("call-remote-video");
+      stageEl?.addEventListener("dblclick", () => { const target = stageEl.parentElement; if (!document.fullscreenElement) target.requestFullscreen?.().catch(() => {}); else document.exitFullscreen?.(); });
+    }
+    async function startCall(video = false) {
+      if (!rtdb) return toast("Сначала укажите databaseURL Realtime Database в настройках Firebase", "warning", 5000);
+      const chat = state.activeChat;
+      if (!chat || chat.type !== "direct") return toast("Звонки доступны в личных чатах", "warning");
+      const other = getOther(chat);
+      if (!other?.uid) return toast("Не удалось получить UID собеседника. Попросите его войти в NEXORA ещё раз.", "error");
+      if (state.blocked.has(other.email)) return toast("Сначала разблокируйте этого пользователя", "warning");
+      try {
+        await loadIceConfig();
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: video ? { facingMode: "user" } : false });
+        state.callLocalStream = stream;
+        const callRef = push(rtdbRef(rtdb, "calls"));
+        const callId = callRef.key;
+        const peer = new RTCPeerConnection(RTC_CONFIG); state.callPeer = peer;
+        let callPublished = false; const queuedLocalIce = [];
+        stream.getTracks().forEach(t => peer.addTrack(t, stream));
+        peer.ontrack = (e) => { state.callRemoteStream = e.streams[0]; const v = $("call-remote-video"); const a = $("call-remote-audio"); if (v) v.srcObject = state.callRemoteStream; else if (a) { a.srcObject = state.callRemoteStream; a.play().catch(() => {}); } };
+        peer.onicecandidate = (e) => { if (!e.candidate) return; if (!callPublished) queuedLocalIce.push(e.candidate.toJSON()); else rtdbSet(push(rtdbRef(rtdb, `calls/${callId}/candidates/${state.user.uid}`)), e.candidate.toJSON()).catch(console.error); };
+        peer.onconnectionstatechange = () => {
+          const st = peer.connectionState;
+          if (st === "connected") { clearTimeout(state.callDisconnectTimer); setCallStatus("connected"); }
+          else if (st === "disconnected") { setCallStatus("connecting"); clearTimeout(state.callDisconnectTimer); state.callDisconnectTimer = setTimeout(() => { if (peer.connectionState === "disconnected") setCallStatus("failed"); }, 15_000); }
+          else if (st === "failed") { clearTimeout(state.callDisconnectTimer); setCallStatus("failed"); toast("Соединение потеряно. Попробуйте позвонить ещё раз.", "error"); }
+        };
+        const offer = await peer.createOffer(); await peer.setLocalDescription(offer);
+        const callData = { callId, callerUid: state.user.uid, callerEmail: normEmail(state.user.email), callerName: state.profile?.name || state.user.email, callerPhoto: state.profile?.photo || "", receiverUid: other.uid, receiverEmail: other.email, video, status: "ringing", offer: { type: offer.type, sdp: offer.sdp }, createdAt: Date.now(), participants: { [state.user.uid]: true, [other.uid]: true } };
+        await rtdbSet(callRef, callData);
+        callPublished = true;
+        for (const candidate of queuedLocalIce.splice(0)) await rtdbSet(push(rtdbRef(rtdb, `calls/${callId}/candidates/${state.user.uid}`)), candidate);
+        await rtdbSet(rtdbRef(rtdb, `incoming/${other.uid}/${callId}`), callData);
+        state.activeCall = { callId, role: "caller", video, otherUid: other.uid, otherEmail: other.email, status: "ringing" };
+        await onDisconnect(rtdbRef(rtdb, `calls/${callId}/status`)).set("ended");
+        await onDisconnect(rtdbRef(rtdb, `calls/${callId}/endedAt`)).set(Date.now());
+        listenForCall(callId, "caller"); listenForRemoteCandidates(callId, other.uid);
+        state.callTimeout = setTimeout(async () => { if (state.activeCall?.callId === callId && state.activeCall.status !== "connected") { try { await rtdbSet(rtdbRef(rtdb, `calls/${callId}/status`), "missed"); await rtdbSet(rtdbRef(rtdb, `calls/${callId}/endedAt`), Date.now()); await rtdbRemove(rtdbRef(rtdb, `incoming/${other.uid}/${callId}`)); } catch {} await cleanupCallLocal(); closeCallUI(); } }, 45_000);
+        renderCallScreen({ video, name: other.name, photo: other.photo });
+        if (video) { const local = $("call-local-video"); if (local) local.srcObject = stream; }
+        attachRemoteCallStream(video);
+        setCallStatus("calling");
+      } catch (err) { await cleanupCallLocal(); toast("Не удалось начать звонок: " + (err.message || err), "error", 5000); }
+    }
+    function listenForCall(callId, role) {
+      const callRef = rtdbRef(rtdb, `calls/${callId}`);
+      const unsub = onValue(callRef, async snap => {
+        const data = snap.val(); if (!data || !state.activeCall || state.activeCall.callId !== callId) return;
+        state.activeCall.status = data.status;
+        if (data.status === "declined" || data.status === "missed" || data.status === "ended" || data.status === "failed") { setCallStatus(data.status); if (state.user?.uid === data.receiverUid) rtdbRemove(rtdbRef(rtdb, `incoming/${data.receiverUid}/${callId}`)).catch(() => {}); setTimeout(() => closeCallUI(), 900); await cleanupCallLocal(); return; }
+        if (role === "caller" && data.answer && state.callPeer?.signalingState === "have-local-offer") {
+          try { await state.callPeer.setRemoteDescription(new RTCSessionDescription(data.answer)); for (const c of (state.pendingRemoteIce || [])) await state.callPeer.addIceCandidate(new RTCIceCandidate(c)); state.pendingRemoteIce = []; setCallStatus("connecting"); } catch (e) { console.warn(e); }
+        }
+        if (data.status === "connected") setCallStatus("connected");
+      });
+      state.callCandidateUnsubs.push(unsub);
+    }
+    function listenForRemoteCandidates(callId, remoteUid) {
+      const candidatesRef = rtdbRef(rtdb, `calls/${callId}/candidates/${remoteUid}`);
+      const unsub = onChildAdded(candidatesRef, async snap => {
+        try {
+          const candidate = snap.val(); if (!candidate || !state.callPeer) return;
+          if (!state.callPeer.remoteDescription) { state.pendingRemoteIce = [...(state.pendingRemoteIce || []), candidate]; return; }
+          await state.callPeer.addIceCandidate(new RTCIceCandidate(candidate));
+        } catch (e) { console.warn("ICE candidate:", e); }
+      });
+      state.callCandidateUnsubs.push(unsub);
+    }
+    async function acceptCall() {
+      if (!rtdb) return;
+      const c = state.pendingIncomingCall; if (!c) return;
+      try {
+        if (state.blocked.has(c.callerEmail)) return declineCall();
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: !!c.video }); state.callLocalStream = stream;
+        const peer = new RTCPeerConnection(RTC_CONFIG); state.callPeer = peer;
+        stream.getTracks().forEach(t => peer.addTrack(t, stream));
+        peer.ontrack = e => { state.callRemoteStream = e.streams[0]; const v = $("call-remote-video"); const a = $("call-remote-audio"); if (v) v.srcObject = state.callRemoteStream; else if (a) { a.srcObject = state.callRemoteStream; a.play().catch(() => {}); } };
+        peer.onicecandidate = e => { if (e.candidate) rtdbSet(push(rtdbRef(rtdb, `calls/${c.callId}/candidates/${state.user.uid}`)), e.candidate.toJSON()).catch(console.error); };
+        peer.onconnectionstatechange = () => {
+          if (peer.connectionState === "connected") { clearTimeout(state.callDisconnectTimer); setCallStatus("connected"); startCallTimer(); }
+          else if (peer.connectionState === "disconnected") { setCallStatus("connecting"); clearTimeout(state.callDisconnectTimer); state.callDisconnectTimer = setTimeout(() => { if (peer.connectionState === "disconnected") setCallStatus("failed"); }, 15_000); }
+          else if (peer.connectionState === "failed") { clearTimeout(state.callDisconnectTimer); setCallStatus("failed"); }
+        };
+        await peer.setRemoteDescription(new RTCSessionDescription(c.offer));
+        for (const candidate of (state.pendingRemoteIce || [])) await peer.addIceCandidate(new RTCIceCandidate(candidate)); state.pendingRemoteIce = [];
+        const answer = await peer.createAnswer(); await peer.setLocalDescription(answer);
+        await rtdbSet(rtdbRef(rtdb, `calls/${c.callId}/answer`), { type: answer.type, sdp: answer.sdp });
+        await rtdbSet(rtdbRef(rtdb, `calls/${c.callId}/status`), "connecting");
+        await rtdbSet(rtdbRef(rtdb, `calls/${c.callId}/acceptedAt`), Date.now());
+        await rtdbRemove(rtdbRef(rtdb, `incoming/${state.user.uid}/${c.callId}`));
+        state.activeCall = { callId: c.callId, role: "receiver", video: !!c.video, otherUid: c.callerUid, otherEmail: c.callerEmail, status: "connecting" };
+        state.pendingIncomingCall = null;
+        await onDisconnect(rtdbRef(rtdb, `calls/${c.callId}/status`)).set("ended");
+        await onDisconnect(rtdbRef(rtdb, `calls/${c.callId}/endedAt`)).set(Date.now());
+        listenForCall(c.callId, "receiver"); listenForRemoteCandidates(c.callId, c.callerUid);
+        const caller = state.usersCache.get(c.callerEmail) || { name: c.callerName, photo: c.callerPhoto };
+        renderCallScreen({ video: !!c.video, name: caller.name || "Собеседник", photo: caller.photo || "" });
+        if (c.video) { const local = $("call-local-video"); if (local) local.srcObject = stream; }
+        attachRemoteCallStream(!!c.video);
+        setCallStatus("connecting");
+      } catch (err) { toast("Не удалось принять вызов: " + err.message, "error", 5000); await declineCall(); }
+    }
+    async function declineCall() {
+      const c = state.pendingIncomingCall; if (!c) return;
+      try { await rtdbSet(rtdbRef(rtdb, `calls/${c.callId}/status`), "declined"); await rtdbSet(rtdbRef(rtdb, `calls/${c.callId}/endedAt`), Date.now()); await rtdbRemove(rtdbRef(rtdb, `incoming/${state.user.uid}/${c.callId}`)); } catch {}
+      state.pendingIncomingCall = null; closeCallUI();
+    }
+    async function setCallStatus(status) {
+      const label = $("call-status"); if (label) label.textContent = callStatusLabel(status);
+      if (state.activeCall) state.activeCall.status = status;
+      if (status === "connected") startCallTimer();
+      if (state.activeCall && ["connected", "connecting", "failed"].includes(status)) {
+        try { await rtdbSet(rtdbRef(rtdb, `calls/${state.activeCall.callId}/status`), status); if (status === "connected") await rtdbSet(rtdbRef(rtdb, `calls/${state.activeCall.callId}/connectedAt`), Date.now()); } catch {}
+      }
+    }
+    function startCallTimer() {
+      if (state.callTimer) return;
+      state.callStartedAt = Date.now();
+      state.callTimer = setInterval(() => { const t = $("call-timer"); if (t) t.textContent = formatDuration(Math.floor((Date.now() - state.callStartedAt) / 1000)); }, 1000);
+    }
+    function attachRemoteCallStream(videoMode) {
+      if (!state.callRemoteStream) return;
+      const video = $("call-remote-video"), audio = $("call-remote-audio");
+      if (videoMode && video) video.srcObject = state.callRemoteStream;
+      else if (audio) { audio.srcObject = state.callRemoteStream; audio.play().catch(() => {}); }
+    }
+    function toggleCallFullscreen() {
+      const stage = $("call-remote-video")?.parentElement;
+      if (!stage) return;
+      if (!document.fullscreenElement) stage.requestFullscreen?.().catch(() => {});
+      else document.exitFullscreen?.();
+    }
+    function toggleCallMic() {
+      const track = state.callLocalStream?.getAudioTracks()[0]; if (!track) return;
+      track.enabled = !track.enabled; $("call-mic-toggle")?.classList.toggle("active", !track.enabled);
+    }
+    function toggleCallCamera() {
+      const track = state.callLocalStream?.getVideoTracks()[0]; if (!track) return;
+      track.enabled = !track.enabled; $("call-cam-toggle")?.classList.toggle("active", !track.enabled);
+    }
+    async function switchCallCamera() {
+      if (!state.activeCall?.video) return;
+      state.mediaFacingMode = state.mediaFacingMode === "user" ? "environment" : "user";
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: state.mediaFacingMode }, audio: false });
+        const next = stream.getVideoTracks()[0]; const sender = state.callPeer?.getSenders().find(s => s.track?.kind === "video");
+        if (sender) await sender.replaceTrack(next);
+        state.callLocalStream?.getVideoTracks().forEach(t => t.stop());
+        state.callLocalStream.addTrack(next); const v = $("call-local-video"); if (v) v.srcObject = state.callLocalStream;
+      } catch (e) { toast("Не удалось переключить камеру: " + e.message, "error"); }
+    }
+    async function endCall(writeStatus = true) {
+      const c = state.activeCall;
+      if (writeStatus && c) { try { await rtdbSet(rtdbRef(rtdb, `calls/${c.callId}/status`), "ended"); await rtdbSet(rtdbRef(rtdb, `calls/${c.callId}/endedAt`), Date.now()); await rtdbRemove(rtdbRef(rtdb, `incoming/${state.user.uid}/${c.callId}`)); } catch {} }
+      await cleanupCallLocal(); closeCallUI();
+    }
+    async function cleanupCallLocal() {
+      clearInterval(state.callTimer); state.callTimer = null; clearTimeout(state.callTimeout); clearTimeout(state.callDisconnectTimer);
+      state.callCandidateUnsubs.forEach(fn => { try { fn(); } catch {} }); state.callCandidateUnsubs = [];
+      try { state.callPeer?.close(); } catch {} state.callPeer = null;
+      state.callLocalStream?.getTracks().forEach(t => t.stop()); state.callLocalStream = null;
+      state.callRemoteStream = null; state.pendingRemoteIce = []; state.activeCall = null;
+    }
+    function closeCallUI() { $("call-root").classList.add("hidden"); $("call-root").innerHTML = ""; }
+    function listenForIncomingCalls() {
+      if (!rtdb) return;
+      if (state.callUnsub || !state.user) return;
+      const callsRef = rtdbRef(rtdb, `incoming/${state.user.uid}`);
+      state.callUnsub = onValue(callsRef, async snap => {
+        if (!snap.exists() || state.activeCall || state.pendingIncomingCall) return;
+        const now = Date.now();
+        const found = Object.values(snap.val()).find(c => c && c.receiverUid === state.user.uid && c.receiverEmail === normEmail(state.user.email) && c.status === "ringing" && now - Number(c.createdAt || 0) < 60_000);
+        if (!found) return;
+        state.pendingIncomingCall = found;
+        if (state.blocked.has(found.callerEmail)) {
+          try { await rtdbSet(rtdbRef(rtdb, `calls/${found.callId}/status`), "declined"); await rtdbRemove(rtdbRef(rtdb, `incoming/${state.user.uid}/${found.callId}`)); } catch {}
+          state.pendingIncomingCall = null; return;
+        }
+        try {
+          const callerSnap = await getDoc(doc(db, "users", found.callerEmail));
+          if (!callerSnap.exists() || callerSnap.data().uid !== found.callerUid) {
+            await rtdbRemove(rtdbRef(rtdb, `incoming/${state.user.uid}/${found.callId}`));
+            state.pendingIncomingCall = null; return;
+          }
+          const caller = { ...callerSnap.data(), email: found.callerEmail };
+          state.usersCache.set(found.callerEmail, caller);
+          renderCallScreen({ incoming: true, video: !!found.video, name: caller.name || "Входящий вызов", photo: caller.photo || "" });
+        } catch (e) { state.pendingIncomingCall = null; toast("Не удалось проверить входящий вызов", "error"); }
+      });
+    }
+    $("btn-audio-call").onclick = () => startCall(false);
+    $("btn-video-call").onclick = () => startCall(true);
+
+    // ================= READ RECEIPTS =================
+    // lastReadAt is updated on the recipient's chatPrefs document. Sender UI derives read state from it.
+    function messageWasRead(msg, chatId) {
+      if (msg.sender !== normEmail(state.user.email)) return false;
+      const members = state.activeChat?.members || [];
+      if (state.activeChat?.type !== "direct") return false;
+      return state.activeReadReceipts.some(receipt => receipt.email !== normEmail(state.user.email) && tsMs(receipt.lastReadAt) >= tsMs(msg.createdAt));
+    }
+
     // Safe typing indicator (uses safeKey + setDoc merge so dots in Gmail NEVER break it!)
     function sendTyping(active) {
       if (!state.activeChatId || !state.user || state.activeChat?.type === "saved") return;
@@ -2434,6 +2958,7 @@
       clearTimeout(state.typingTimeout);
       state.typingTimeout = setTimeout(() => sendTyping(false), 3200);
     });
+    $("msg-input").addEventListener("blur", () => { clearTimeout(state.typingTimeout); sendTyping(false); });
     $("msg-input").addEventListener("keydown", (e) => {
       if (e.key === "Enter" && !e.shiftKey && window.innerWidth > 780) {
         e.preventDefault();
