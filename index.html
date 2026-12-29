@@ -227,7 +227,6 @@
       background: var(--surface);
     }
 
-    /* Sidebar */
     .sidebar {
       width: var(--sidebar-w);
       background: var(--surface);
@@ -250,7 +249,6 @@
     .brand-inline { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 16px; letter-spacing: -0.01em; }
     .top-actions { display: flex; align-items: center; gap: 4px; }
 
-    /* Primary labeled nav tabs inside sidebar */
     .sidebar-nav {
       display: flex;
       gap: 2px;
@@ -699,6 +697,14 @@
     /* ================= PANELS (SETTINGS / ADMIN) ================= */
     .panel-view { flex: 1; overflow-y: auto; padding: 24px; background: var(--bg); }
     .panel-inner { max-width: 960px; margin: 0 auto; }
+    .panel-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 4px;
+    }
+    .panel-header .panel-title { margin: 0; }
+    .panel-back-btn { display: none; }
     .panel-title { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
     .panel-sub { color: var(--muted); font-size: 13.5px; margin: 4px 0 18px; }
 
@@ -862,6 +868,39 @@
     .toast.error { border-left-color: var(--danger); }
     .toast.warning { border-left-color: var(--warning); }
 
+    /* Telegram / Discord style incoming message banner */
+    .notify-banner {
+      position: fixed;
+      top: calc(14px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92vw, 410px);
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      z-index: 220;
+      cursor: pointer;
+      animation: notifyIn 0.2s ease;
+    }
+    .notify-banner-body { flex: 1; min-width: 0; }
+    .notify-banner-title { font-size: 13.5px; font-weight: 700; color: var(--text); }
+    .notify-banner-text {
+      font-size: 12.5px;
+      color: var(--text-2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    @keyframes notifyIn {
+      from { opacity: 0; transform: translate(-50%, -10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+
     /* Mobile bottom nav */
     .mobile-nav {
       display: none;
@@ -889,7 +928,6 @@
     }
     .mobile-nav-btn.active { color: var(--accent); }
     .mobile-back-btn { display: none; }
-
 
     /* NEXORA media and calling */
     .composer-media-actions { display:flex; align-items:center; gap:4px; }
@@ -956,11 +994,11 @@
       body.mobile-view-panel .mobile-nav { display: flex; }
 
       .mobile-back-btn { display: inline-flex; }
+      .panel-back-btn { display: inline-flex; }
       .msg-row { max-width: 86%; }
       .panel-view { padding: 16px; }
       .info-panel { width: 100%; border-left: none; }
     }
-    /* Smooth, restrained interaction polish */
     .list-item,.nav-tab,.btn,.icon-btn,.send-btn,.media-action,.msg-bubble,.card,.auth-card { transition: background-color .18s ease,border-color .18s ease,color .18s ease,transform .18s ease,box-shadow .18s ease; }
     .list-item:active,.btn:active,.media-action:active { transform:scale(.98); }
     .msg-row { animation:messageIn .2s ease both; }
@@ -1147,7 +1185,12 @@
       <!-- Settings View -->
       <div class="panel-view hidden" id="settings-view">
         <div class="panel-inner">
-          <h1 class="panel-title">Настройки</h1>
+          <div class="panel-header">
+            <button class="icon-btn panel-back-btn" id="btn-settings-back" type="button" title="Назад">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <h1 class="panel-title">Настройки</h1>
+          </div>
           <p class="panel-sub">Профиль, внешний вид, приватность и уведомления</p>
 
           <div class="card">
@@ -1226,7 +1269,7 @@
               <label class="switch"><input type="checkbox" id="pref-sound" checked /><span class="slider"></span></label>
             </div>
             <div class="setting-row">
-              <div class="setting-info"><strong>Уведомления браузера</strong><span>Когда вкладка свёрнута</span></div>
+              <div class="setting-info"><strong>Push-уведомления (даже когда сайт закрыт)</strong><span>Через браузер и Service Worker</span></div>
               <button class="btn btn-secondary btn-sm" id="btn-enable-notif">Включить</button>
             </div>
           </div>
@@ -1236,7 +1279,12 @@
       <!-- Admin / Owner View -->
       <div class="panel-view hidden" id="admin-view">
         <div class="panel-inner">
-          <h1 class="panel-title">Панель управления</h1>
+          <div class="panel-header">
+            <button class="icon-btn panel-back-btn" id="btn-admin-back" type="button" title="Назад">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            <h1 class="panel-title">Панель управления</h1>
+          </div>
           <p class="panel-sub" id="admin-role-subtitle">Управление пользователями, ролями и жалобами</p>
 
           <div class="stats-grid" id="admin-stats"></div>
@@ -1324,6 +1372,7 @@
     import { getStorage, ref as storageRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
     import { getDatabase, ref as rtdbRef, push, set as rtdbSet, onValue, onChildAdded, onDisconnect, remove as rtdbRemove } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
     import { getFunctions, httpsCallable } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-functions.js";
+    import { getMessaging, getToken, onMessage } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-messaging.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyDqOT7hgI_Eap0SXzdno4Mzzh-x8kvysCQ",
@@ -1332,10 +1381,11 @@
       storageBucket: "my-telegram-clone-d0ffb.firebasestorage.app",
       messagingSenderId: "151621397174",
       appId: "1:151621397174:web:08a414ba242f7da452d417",
-      // Firebase Console → Realtime Database → copy the database URL here.
-      // Do not guess this value: it depends on the database region.
       databaseURL: "https://my-telegram-clone-d0ffb-default-rtdb.firebaseio.com/"
     };
+
+    // Вставьте сюда публичный VAPID-ключ из Firebase Console → Project Settings → Cloud Messaging
+    const VAPID_KEY = "ВСТАВЬТЕ_СЮДА_ВАШ_VAPID_KEY";
 
     // Sole platform creator / owner account
     const OWNER_EMAIL = "dilfuzanavruzovs@gmail.com";
@@ -1362,7 +1412,7 @@
       blockedProfiles: [],
       chatPrefs: {},
       usersCache: new Map(),
-      userUnsubs: new Map(), // email -> unsubscribe for live online status!
+      userUnsubs: new Map(),
       activeChatId: null,
       activeChat: null,
       activeMessages: [],
@@ -1388,6 +1438,8 @@
       callTimer: null,
       callStartedAt: 0,
       callCandidateUnsubs: [],
+      callConnectWatchdog: null,
+      callCloseTimer: null,
       mediaRecorder: null,
       mediaStream: null,
       mediaChunks: [],
@@ -1404,7 +1456,11 @@
       mediaPermissionReady: { audio: false, video: false }
     };
 
+    const TERMINAL_CALL_STATES = new Set(["declined", "missed", "ended", "failed"]);
     const QUICK_REACTIONS = ["👍", "❤️", "😂", "🔥", "😮", "😢"];
+    let chatsSnapshotReady = false;
+    let isPopStateNav = false;
+
     const $ = (id) => document.getElementById(id);
     const el = (tag, cls, txt) => {
       const n = document.createElement(tag);
@@ -1415,7 +1471,6 @@
 
     const normEmail = (e) => (e || "").trim().toLowerCase();
     const normUname = (u) => (u || "").trim().toLowerCase().replace(/^@+/, "").replace(/[^a-z0-9_]/g, "");
-    // Safe key for Firestore map (emails contain "." which Firestore treats as nested paths!)
     const safeKey = (e) => normEmail(e).replace(/[^a-z0-9]/g, "_");
     const dmChatId = (a, b) => [normEmail(a), normEmail(b)].sort().join("_");
     const savedChatId = (e) => "saved_" + normEmail(e);
@@ -1493,7 +1548,6 @@
       return d.toLocaleDateString("ru-RU", { day: "numeric", month: "long", year: d.getFullYear() !== now.getFullYear() ? "numeric" : undefined });
     }
 
-    // More reliable realtime presence check (75s window, 20s heartbeat)
     function isOnline(p) {
       if (!p || p.showOnline === false) return false;
       if (typeof p.sessionsOnline === "boolean") return p.sessionsOnline;
@@ -1534,6 +1588,115 @@
         o.connect(g); g.connect(ctx.destination);
         o.start(); o.stop(ctx.currentTime + 0.14);
       } catch {}
+    }
+
+    // ================= NOTIFICATIONS (Telegram / Discord style + FCM) =================
+    function formatPreviewText(lm) {
+      if (!lm) return "Новое сообщение";
+      if (lm.text) return lm.text;
+      if (lm.type === "audio") return "Голосовое сообщение";
+      if (lm.type === "video") return "Видеосообщение";
+      return "Вложение";
+    }
+
+    function showMessageBanner(chat, lm) {
+      document.querySelector(".notify-banner")?.remove();
+      const senderProfile = state.usersCache.get(lm.sender);
+      const title = chat.type === "direct"
+        ? (senderProfile?.name || getChatTitle(chat))
+        : `${getChatTitle(chat)} · ${senderProfile?.name || lm.sender?.split("@")[0] || ""}`;
+
+      const banner = el("div", "notify-banner");
+      const av = el("div", "avatar sm");
+      renderAvatar(av, chat.type === "direct" ? senderProfile?.photo : getChatPhoto(chat), title, "sm");
+
+      const body = el("div", "notify-banner-body");
+      body.appendChild(el("div", "notify-banner-title", title));
+      body.appendChild(el("div", "notify-banner-text", formatPreviewText(lm)));
+
+      const closeBtn = el("button", "icon-btn", "✕");
+      closeBtn.type = "button";
+      closeBtn.onclick = (e) => { e.stopPropagation(); banner.remove(); };
+
+      banner.append(av, body, closeBtn);
+      banner.onclick = () => {
+        banner.remove();
+        openChat(chat);
+      };
+      document.body.appendChild(banner);
+      setTimeout(() => banner.remove(), 4500);
+    }
+
+    function notifyIncomingMessage(chat, lm) {
+      const myEmail = normEmail(state.user.email);
+      if (!lm || lm.sender === myEmail) return;
+      if (state.chatPrefs[chat.id]?.muted || state.chatPrefs[chat.id]?.archived) return;
+      if (chat.id === state.activeChatId && !document.hidden) return;
+
+      const lmMs = tsMs(lm.createdAt);
+      const readMs = tsMs(state.chatPrefs[chat.id]?.lastReadAt);
+      if (!lmMs || lmMs <= readMs) return;
+
+      const key = `${chat.id}_${lmMs}`;
+      if (state.lastNotifiedKey === key) return;
+      state.lastNotifiedKey = key;
+
+      playBeep();
+      showMessageBanner(chat, lm);
+
+      if (document.hidden && "Notification" in window && Notification.permission === "granted") {
+        const n = new Notification(getChatTitle(chat), {
+          body: formatPreviewText(lm),
+          tag: chat.id,
+          renotify: true
+        });
+        n.onclick = () => {
+          window.focus();
+          openChat(chat);
+          n.close();
+        };
+      }
+    }
+
+    async function registerPushNotifications(interactive = false) {
+      if (!("serviceWorker" in navigator) || !("Notification" in window) || !state.user) {
+        if (interactive) toast("Браузер не поддерживает фоновые уведомления", "warning");
+        return;
+      }
+      if (!interactive && Notification.permission !== "granted") return;
+
+      const permission = interactive ? await Notification.requestPermission() : Notification.permission;
+      if (permission !== "granted") {
+        if (interactive) toast("Уведомления запрещены в браузере", "warning");
+        return;
+      }
+      if (!VAPID_KEY || VAPID_KEY.includes("ВСТАВЬТЕ_СЮДА")) {
+        if (interactive) toast("Добавьте VAPID_KEY из Firebase Console в index.html", "warning", 5000);
+        return;
+      }
+
+      try {
+        const registration = await navigator.serviceWorker.register("./firebase-messaging-sw.js");
+        const messaging = getMessaging(app);
+        const token = await getToken(messaging, {
+          vapidKey: VAPID_KEY,
+          serviceWorkerRegistration: registration
+        });
+
+        if (token) {
+          const myEmail = normEmail(state.user.email);
+          await setDoc(doc(db, "users", myEmail), { fcmTokens: arrayUnion(token) }, { merge: true });
+          if (interactive) toast("Фоновые уведомления включены", "success");
+        }
+
+        onMessage(messaging, (payload) => {
+          if (payload.data?.chatId && payload.data.chatId === state.activeChatId && !document.hidden) return;
+          playBeep();
+        });
+      } catch (err) {
+        console.warn("FCM error:", err);
+        if (interactive) toast("Ошибка подключения Push: " + (err.message || err), "error", 5000);
+      }
     }
 
     function showModal({ title, body, buttons = [], maxWidth = "440px" }) {
@@ -1689,6 +1852,7 @@
         state.profile = null;
         state.activeChatId = null;
         state.activeChat = null;
+        chatsSnapshotReady = false;
         $("app-screen").classList.add("hidden");
         $("auth-screen").classList.remove("hidden");
         document.body.classList.remove("mobile-view-main", "mobile-view-panel");
@@ -1703,7 +1867,15 @@
         listenForIncomingCalls();
         subscribeData();
         initSettings();
-        setNav("chats");
+        registerPushNotifications(false);
+
+        const initialChat = new URLSearchParams(location.search).get("chat");
+        if (initialChat) {
+          setNav("chats");
+          openChatById(initialChat);
+        } else {
+          setNav("chats");
+        }
       } catch (err) {
         toast("Ошибка подключения к базе: " + err.message, "error", 6000);
       }
@@ -1843,7 +2015,6 @@
       stopMediaCapture(true);
     }
 
-    // LIVE subscription to any user's presence/profile (fixes stale "был в 17:10"!)
     function watchUser(email) {
       const e = normEmail(email);
       if (!e || state.userUnsubs.has(e)) return;
@@ -1924,23 +2095,11 @@
         updateUnreadCount();
         if (state.nav === "chats") renderChatsList();
 
-        // Notification sound
-        list.forEach((c) => {
-          const lm = c.lastMessage;
-          if (!lm || lm.sender === myEmail || state.chatPrefs[c.id]?.muted) return;
-          const lmMs = tsMs(lm.createdAt);
-          const readMs = tsMs(state.chatPrefs[c.id]?.lastReadAt);
-          if (lmMs > readMs && lmMs > Date.now() - 8000 && c.id !== state.activeChatId) {
-            const k = `${c.id}_${lmMs}`;
-            if (state.lastNotifiedKey !== k) {
-              state.lastNotifiedKey = k;
-              playBeep();
-              if (document.hidden && Notification?.permission === "granted") {
-                new Notification(getChatTitle(c), { body: lm.text || "Новое сообщение" });
-              }
-            }
-          }
-        });
+        if (chatsSnapshotReady) {
+          list.forEach((c) => notifyIncomingMessage(c, c.lastMessage));
+        } else {
+          chatsSnapshotReady = true;
+        }
       }, (err) => toast("Ошибка чатов: " + err.message, "error")));
     }
 
@@ -1986,7 +2145,31 @@
       b.classList.toggle("hidden", n === 0);
     }
 
-    // ================= NAVIGATION =================
+    // ================= NAVIGATION (with Back button + History API) =================
+    function goBackNav() {
+      if (state.nav === "settings" || state.nav === "admin") {
+        setNav("chats");
+        return;
+      }
+      if (state.activeChatId) {
+        document.body.classList.remove("mobile-view-main");
+        state.activeChatId = null;
+        state.activeChat = null;
+        closeInfoPanel();
+        renderChatsList();
+      }
+    }
+
+    document.querySelectorAll(".panel-back-btn").forEach((btn) => {
+      btn.onclick = () => goBackNav();
+    });
+
+    window.addEventListener("popstate", () => {
+      isPopStateNav = true;
+      goBackNav();
+      isPopStateNav = false;
+    });
+
     document.querySelectorAll("[data-nav]").forEach((btn) => {
       btn.onclick = () => setNav(btn.dataset.nav);
     });
@@ -2005,6 +2188,9 @@
 
     function setNav(nav) {
       state.nav = nav;
+      if (!isPopStateNav && (nav === "settings" || nav === "admin")) {
+        history.pushState({ nexoraNav: nav }, "", `#${nav}`);
+      }
       document.querySelectorAll("[data-nav]").forEach((b) => b.classList.toggle("active", b.dataset.nav === nav));
 
       const isPanel = nav === "settings" || nav === "admin";
@@ -2691,7 +2877,28 @@
       } catch (e) { console.info("TURN config unavailable; using STUN only", e?.message || e); }
       return RTC_CONFIG;
     }
-    // For production, fetch TURN credentials from a trusted HTTPS/Callable Function; never paste TURN secrets here.
+
+    function finalizeCallUI(status) {
+      setCallStatus(status);
+      clearTimeout(state.callCloseTimer);
+      state.callCloseTimer = setTimeout(() => closeCallUI(), 450);
+    }
+
+    function wirePeerDiagnostics(peer, callId) {
+      peer.oniceconnectionstatechange = () => {
+        const iceState = peer.iceConnectionState;
+        if (iceState === "connected" || iceState === "completed") {
+          clearTimeout(state.callConnectWatchdog);
+          clearTimeout(state.callDisconnectTimer);
+          setCallStatus("connected");
+        } else if (iceState === "failed") {
+          clearTimeout(state.callConnectWatchdog);
+          setCallStatus("failed");
+          toast("WebRTC не прошёл NAT. Нужен TURN-сервер для мобильных сетей.", "error", 5000);
+        }
+      };
+    }
+
     function callStatusLabel(status) { return ({ calling:"Вызов…", ringing:"Входящий вызов", connecting:"Подключение…", connected:"На связи", declined:"Отклонён", missed:"Пропущен", ended:"Завершён", failed:"Ошибка соединения" })[status] || status || ""; }
     function callIcon(name) {
       const paths = {
@@ -2738,60 +2945,161 @@
       const stageEl = $("call-remote-video");
       stageEl?.addEventListener("dblclick", () => { const target = stageEl.parentElement; if (!document.fullscreenElement) target.requestFullscreen?.().catch(() => {}); else document.exitFullscreen?.(); });
     }
+
     async function startCall(video = false) {
-      if (!rtdb) return toast("Сначала укажите databaseURL Realtime Database в настройках Firebase", "warning", 5000);
+      if (!rtdb) return toast("Не настроен Realtime Database URL", "warning", 5000);
       const chat = state.activeChat;
-      if (!chat || chat.type !== "direct") return toast("Звонки доступны в личных чатах", "warning");
+      if (!chat || chat.type !== "direct") return toast("Звонки доступны только в личных чатах", "warning");
       const other = getOther(chat);
-      if (!other?.uid) return toast("Не удалось получить UID собеседника. Попросите его войти в NEXORA ещё раз.", "error");
-      if (state.blocked.has(other.email)) return toast("Сначала разблокируйте этого пользователя", "warning");
+      if (!other?.uid) return toast("У собеседника нет UID — пусть перезайдёт в аккаунт", "error");
+      if (state.blocked.has(other.email)) return toast("Сначала разблокируйте пользователя", "warning");
+
       try {
         await loadIceConfig();
-        const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: video ? { facingMode: "user" } : false });
+        const stream = await navigator.mediaDevices.getUserMedia({
+          audio: true,
+          video: video ? { facingMode: state.mediaFacingMode || "user" } : false
+        });
         state.callLocalStream = stream;
+
         const callRef = push(rtdbRef(rtdb, "calls"));
         const callId = callRef.key;
-        const peer = new RTCPeerConnection(RTC_CONFIG); state.callPeer = peer;
-        let callPublished = false; const queuedLocalIce = [];
-        stream.getTracks().forEach(t => peer.addTrack(t, stream));
-        peer.ontrack = (e) => { state.callRemoteStream = e.streams[0]; const v = $("call-remote-video"); const a = $("call-remote-audio"); if (v) v.srcObject = state.callRemoteStream; else if (a) { a.srcObject = state.callRemoteStream; a.play().catch(() => {}); } };
-        peer.onicecandidate = (e) => { if (!e.candidate) return; if (!callPublished) queuedLocalIce.push(e.candidate.toJSON()); else rtdbSet(push(rtdbRef(rtdb, `calls/${callId}/candidates/${state.user.uid}`)), e.candidate.toJSON()).catch(console.error); };
+        const peer = new RTCPeerConnection(RTC_CONFIG);
+        state.callPeer = peer;
+        wirePeerDiagnostics(peer, callId);
+
+        let callPublished = false;
+        const queuedLocalIce = [];
+        stream.getTracks().forEach((t) => peer.addTrack(t, stream));
+
+        peer.ontrack = (e) => {
+          state.callRemoteStream = e.streams[0];
+          const v = $("call-remote-video");
+          const a = $("call-remote-audio");
+          if (v) v.srcObject = state.callRemoteStream;
+          else if (a) { a.srcObject = state.callRemoteStream; a.play().catch(() => {}); }
+        };
+
+        peer.onicecandidate = (e) => {
+          if (!e.candidate) return;
+          const payload = e.candidate.toJSON();
+          if (!callPublished) queuedLocalIce.push(payload);
+          else rtdbSet(push(rtdbRef(rtdb, `calls/${callId}/candidates/${state.user.uid}`)), payload).catch(console.error);
+        };
+
         peer.onconnectionstatechange = () => {
           const st = peer.connectionState;
-          if (st === "connected") { clearTimeout(state.callDisconnectTimer); setCallStatus("connected"); }
+          if (st === "connected") { clearTimeout(state.callConnectWatchdog); clearTimeout(state.callDisconnectTimer); setCallStatus("connected"); }
           else if (st === "disconnected") { setCallStatus("connecting"); clearTimeout(state.callDisconnectTimer); state.callDisconnectTimer = setTimeout(() => { if (peer.connectionState === "disconnected") setCallStatus("failed"); }, 15_000); }
-          else if (st === "failed") { clearTimeout(state.callDisconnectTimer); setCallStatus("failed"); toast("Соединение потеряно. Попробуйте позвонить ещё раз.", "error"); }
+          else if (st === "failed") { clearTimeout(state.callConnectWatchdog); clearTimeout(state.callDisconnectTimer); setCallStatus("failed"); toast("Соединение потеряно. Попробуйте позвонить ещё раз.", "error"); }
         };
-        const offer = await peer.createOffer(); await peer.setLocalDescription(offer);
-        const callData = { callId, callerUid: state.user.uid, callerEmail: normEmail(state.user.email), callerName: state.profile?.name || state.user.email, callerPhoto: state.profile?.photo || "", receiverUid: other.uid, receiverEmail: other.email, video, status: "ringing", offer: { type: offer.type, sdp: offer.sdp }, createdAt: Date.now(), participants: { [state.user.uid]: true, [other.uid]: true } };
+
+        const offer = await peer.createOffer();
+        await peer.setLocalDescription(offer);
+
+        const callData = {
+          callId,
+          callerUid: state.user.uid,
+          callerEmail: normEmail(state.user.email),
+          callerName: state.profile?.name || state.user.email,
+          callerPhoto: state.profile?.photo || "",
+          receiverUid: other.uid,
+          receiverEmail: other.email,
+          video,
+          status: "ringing",
+          offer: { type: offer.type, sdp: offer.sdp },
+          createdAt: Date.now(),
+          participants: { [state.user.uid]: true, [other.uid]: true }
+        };
+
         await rtdbSet(callRef, callData);
         callPublished = true;
-        for (const candidate of queuedLocalIce.splice(0)) await rtdbSet(push(rtdbRef(rtdb, `calls/${callId}/candidates/${state.user.uid}`)), candidate);
+        for (const candidate of queuedLocalIce.splice(0)) {
+          await rtdbSet(push(rtdbRef(rtdb, `calls/${callId}/candidates/${state.user.uid}`)), candidate);
+        }
         await rtdbSet(rtdbRef(rtdb, `incoming/${other.uid}/${callId}`), callData);
+
         state.activeCall = { callId, role: "caller", video, otherUid: other.uid, otherEmail: other.email, status: "ringing" };
         await onDisconnect(rtdbRef(rtdb, `calls/${callId}/status`)).set("ended");
         await onDisconnect(rtdbRef(rtdb, `calls/${callId}/endedAt`)).set(Date.now());
-        listenForCall(callId, "caller"); listenForRemoteCandidates(callId, other.uid);
-        state.callTimeout = setTimeout(async () => { if (state.activeCall?.callId === callId && state.activeCall.status !== "connected") { try { await rtdbSet(rtdbRef(rtdb, `calls/${callId}/status`), "missed"); await rtdbSet(rtdbRef(rtdb, `calls/${callId}/endedAt`), Date.now()); await rtdbRemove(rtdbRef(rtdb, `incoming/${other.uid}/${callId}`)); } catch {} await cleanupCallLocal(); closeCallUI(); } }, 45_000);
+
+        listenForCall(callId, "caller");
+        listenForRemoteCandidates(callId, other.uid);
+        state.callTimeout = setTimeout(async () => {
+          if (state.activeCall?.callId === callId && state.activeCall.status !== "connected") {
+            try {
+              await rtdbSet(rtdbRef(rtdb, `calls/${callId}/status`), "missed");
+              await rtdbSet(rtdbRef(rtdb, `calls/${callId}/endedAt`), Date.now());
+              await rtdbRemove(rtdbRef(rtdb, `incoming/${other.uid}/${callId}`));
+            } catch {}
+            await cleanupCallLocal();
+            finalizeCallUI("missed");
+          }
+        }, 45_000);
+
         renderCallScreen({ video, name: other.name, photo: other.photo });
-        if (video) { const local = $("call-local-video"); if (local) local.srcObject = stream; }
+        if (video) {
+          const local = $("call-local-video");
+          if (local) local.srcObject = stream;
+        }
         attachRemoteCallStream(video);
         setCallStatus("calling");
-      } catch (err) { await cleanupCallLocal(); toast("Не удалось начать звонок: " + (err.message || err), "error", 5000); }
+      } catch (err) {
+        await cleanupCallLocal();
+        const code = err?.code ? `[${err.code}] ` : "";
+        toast(`Не удалось начать звонок: ${code}${err?.message || err}`, "error", 6000);
+      }
     }
+
     function listenForCall(callId, role) {
       const callRef = rtdbRef(rtdb, `calls/${callId}`);
-      const unsub = onValue(callRef, async snap => {
-        const data = snap.val(); if (!data || !state.activeCall || state.activeCall.callId !== callId) return;
-        state.activeCall.status = data.status;
-        if (data.status === "declined" || data.status === "missed" || data.status === "ended" || data.status === "failed") { setCallStatus(data.status); if (state.user?.uid === data.receiverUid) rtdbRemove(rtdbRef(rtdb, `incoming/${data.receiverUid}/${callId}`)).catch(() => {}); setTimeout(() => closeCallUI(), 900); await cleanupCallLocal(); return; }
-        if (role === "caller" && data.answer && state.callPeer?.signalingState === "have-local-offer") {
-          try { await state.callPeer.setRemoteDescription(new RTCSessionDescription(data.answer)); for (const c of (state.pendingRemoteIce || [])) await state.callPeer.addIceCandidate(new RTCIceCandidate(c)); state.pendingRemoteIce = []; setCallStatus("connecting"); } catch (e) { console.warn(e); }
+      const unsub = onValue(callRef, async (snap) => {
+        const data = snap.val();
+        if (!data) return;
+        if (state.activeCall && state.activeCall.callId !== callId) return;
+
+        if (state.activeCall) state.activeCall.status = data.status;
+
+        if (TERMINAL_CALL_STATES.has(data.status)) {
+          const receiverUid = data.receiverUid || state.activeCall?.otherUid;
+          if (state.user?.uid && receiverUid) {
+            rtdbRemove(rtdbRef(rtdb, `incoming/${receiverUid}/${callId}`)).catch(() => {});
+          }
+          await cleanupCallLocal();
+          finalizeCallUI(data.status);
+          return;
         }
-        if (data.status === "connected") setCallStatus("connected");
+
+        if (role === "caller" && data.answer && state.callPeer?.signalingState === "have-local-offer") {
+          try {
+            await state.callPeer.setRemoteDescription(new RTCSessionDescription(data.answer));
+            const queued = state.pendingRemoteIce || [];
+            state.pendingRemoteIce = [];
+            for (const c of queued) {
+              await state.callPeer.addIceCandidate(new RTCIceCandidate(c));
+            }
+            setCallStatus("connecting");
+            clearTimeout(state.callConnectWatchdog);
+            state.callConnectWatchdog = setTimeout(() => {
+              if (state.activeCall?.callId === callId && state.activeCall.status !== "connected") {
+                setCallStatus("failed");
+                toast("Не удалось установить медиасоединение (проверьте TURN).", "warning", 5000);
+              }
+            }, 20_000);
+          } catch (e) {
+            console.warn("Answer apply error:", e);
+            setCallStatus("failed");
+          }
+        }
+
+        if (data.status === "connected") {
+          clearTimeout(state.callConnectWatchdog);
+          setCallStatus("connected");
+        }
       });
       state.callCandidateUnsubs.push(unsub);
     }
+
     function listenForRemoteCandidates(callId, remoteUid) {
       const candidatesRef = rtdbRef(rtdb, `calls/${callId}/candidates/${remoteUid}`);
       const unsub = onChildAdded(candidatesRef, async snap => {
@@ -2803,6 +3111,7 @@
       });
       state.callCandidateUnsubs.push(unsub);
     }
+
     async function acceptCall() {
       if (!rtdb) return;
       const c = state.pendingIncomingCall; if (!c) return;
@@ -2810,13 +3119,14 @@
         if (state.blocked.has(c.callerEmail)) return declineCall();
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: !!c.video }); state.callLocalStream = stream;
         const peer = new RTCPeerConnection(RTC_CONFIG); state.callPeer = peer;
+        wirePeerDiagnostics(peer, c.callId);
         stream.getTracks().forEach(t => peer.addTrack(t, stream));
         peer.ontrack = e => { state.callRemoteStream = e.streams[0]; const v = $("call-remote-video"); const a = $("call-remote-audio"); if (v) v.srcObject = state.callRemoteStream; else if (a) { a.srcObject = state.callRemoteStream; a.play().catch(() => {}); } };
         peer.onicecandidate = e => { if (e.candidate) rtdbSet(push(rtdbRef(rtdb, `calls/${c.callId}/candidates/${state.user.uid}`)), e.candidate.toJSON()).catch(console.error); };
         peer.onconnectionstatechange = () => {
-          if (peer.connectionState === "connected") { clearTimeout(state.callDisconnectTimer); setCallStatus("connected"); startCallTimer(); }
+          if (peer.connectionState === "connected") { clearTimeout(state.callConnectWatchdog); clearTimeout(state.callDisconnectTimer); setCallStatus("connected"); startCallTimer(); }
           else if (peer.connectionState === "disconnected") { setCallStatus("connecting"); clearTimeout(state.callDisconnectTimer); state.callDisconnectTimer = setTimeout(() => { if (peer.connectionState === "disconnected") setCallStatus("failed"); }, 15_000); }
-          else if (peer.connectionState === "failed") { clearTimeout(state.callDisconnectTimer); setCallStatus("failed"); }
+          else if (peer.connectionState === "failed") { clearTimeout(state.callConnectWatchdog); clearTimeout(state.callDisconnectTimer); setCallStatus("failed"); }
         };
         await peer.setRemoteDescription(new RTCSessionDescription(c.offer));
         for (const candidate of (state.pendingRemoteIce || [])) await peer.addIceCandidate(new RTCIceCandidate(candidate)); state.pendingRemoteIce = [];
@@ -2837,11 +3147,26 @@
         setCallStatus("connecting");
       } catch (err) { toast("Не удалось принять вызов: " + err.message, "error", 5000); await declineCall(); }
     }
+
     async function declineCall() {
-      const c = state.pendingIncomingCall; if (!c) return;
-      try { await rtdbSet(rtdbRef(rtdb, `calls/${c.callId}/status`), "declined"); await rtdbSet(rtdbRef(rtdb, `calls/${c.callId}/endedAt`), Date.now()); await rtdbRemove(rtdbRef(rtdb, `incoming/${state.user.uid}/${c.callId}`)); } catch {}
-      state.pendingIncomingCall = null; closeCallUI();
+      const c = state.pendingIncomingCall;
+      state.pendingIncomingCall = null;
+      clearTimeout(state.callCloseTimer);
+      if (c?.callId) {
+        try {
+          await rtdbSet(rtdbRef(rtdb, `calls/${c.callId}/status`), "declined");
+          await rtdbSet(rtdbRef(rtdb, `calls/${c.callId}/endedAt`), Date.now());
+          if (state.user?.uid) {
+            await rtdbRemove(rtdbRef(rtdb, `incoming/${state.user.uid}/${c.callId}`));
+          }
+        } catch (e) {
+          console.warn("Decline error:", e);
+        }
+      }
+      await cleanupCallLocal();
+      closeCallUI();
     }
+
     async function setCallStatus(status) {
       const label = $("call-status"); if (label) label.textContent = callStatusLabel(status);
       if (state.activeCall) state.activeCall.status = status;
@@ -2886,13 +3211,30 @@
         state.callLocalStream.addTrack(next); const v = $("call-local-video"); if (v) v.srcObject = state.callLocalStream;
       } catch (e) { toast("Не удалось переключить камеру: " + e.message, "error"); }
     }
+
     async function endCall(writeStatus = true) {
       const c = state.activeCall;
-      if (writeStatus && c) { try { await rtdbSet(rtdbRef(rtdb, `calls/${c.callId}/status`), "ended"); await rtdbSet(rtdbRef(rtdb, `calls/${c.callId}/endedAt`), Date.now()); await rtdbRemove(rtdbRef(rtdb, `incoming/${state.user.uid}/${c.callId}`)); } catch {} }
-      await cleanupCallLocal(); closeCallUI();
+      clearTimeout(state.callCloseTimer);
+      if (writeStatus && c?.callId) {
+        try {
+          await rtdbSet(rtdbRef(rtdb, `calls/${c.callId}/status`), "ended");
+          await rtdbSet(rtdbRef(rtdb, `calls/${c.callId}/endedAt`), Date.now());
+          if (c.otherUid) await rtdbRemove(rtdbRef(rtdb, `incoming/${c.otherUid}/${c.callId}`));
+          if (state.user?.uid) await rtdbRemove(rtdbRef(rtdb, `incoming/${state.user.uid}/${c.callId}`));
+        } catch (e) {
+          console.warn("End call error:", e);
+        }
+      }
+      await cleanupCallLocal();
+      closeCallUI();
     }
+
     async function cleanupCallLocal() {
-      clearInterval(state.callTimer); state.callTimer = null; clearTimeout(state.callTimeout); clearTimeout(state.callDisconnectTimer);
+      clearInterval(state.callTimer); state.callTimer = null;
+      clearTimeout(state.callTimeout);
+      clearTimeout(state.callDisconnectTimer);
+      clearTimeout(state.callConnectWatchdog);
+      clearTimeout(state.callCloseTimer);
       state.callCandidateUnsubs.forEach(fn => { try { fn(); } catch {} }); state.callCandidateUnsubs = [];
       try { state.callPeer?.close(); } catch {} state.callPeer = null;
       state.callLocalStream?.getTracks().forEach(t => t.stop()); state.callLocalStream = null;
@@ -2929,15 +3271,12 @@
     $("btn-video-call").onclick = () => startCall(true);
 
     // ================= READ RECEIPTS =================
-    // lastReadAt is updated on the recipient's chatPrefs document. Sender UI derives read state from it.
     function messageWasRead(msg, chatId) {
       if (msg.sender !== normEmail(state.user.email)) return false;
-      const members = state.activeChat?.members || [];
       if (state.activeChat?.type !== "direct") return false;
       return state.activeReadReceipts.some(receipt => receipt.email !== normEmail(state.user.email) && tsMs(receipt.lastReadAt) >= tsMs(msg.createdAt));
     }
 
-    // Safe typing indicator (uses safeKey + setDoc merge so dots in Gmail NEVER break it!)
     function sendTyping(active) {
       if (!state.activeChatId || !state.user || state.activeChat?.type === "saved") return;
       const myKey = safeKey(state.user.email);
@@ -3275,11 +3614,7 @@
       $("btn-logout").onclick = async () => {
         if (await confirmModal("Выйти?", "Вы вернётесь на экран входа.", "Выйти", true)) await signOut(auth);
       };
-      $("btn-enable-notif").onclick = async () => {
-        if (!("Notification" in window)) return toast("Не поддерживается", "warning");
-        const p = await Notification.requestPermission();
-        toast(p === "granted" ? "Уведомления включены" : "Отклонено", p === "granted" ? "success" : "warning");
-      };
+      $("btn-enable-notif").onclick = () => registerPushNotifications(true);
       renderBlockedList();
     }
     function renderBlockedList() {
@@ -3344,7 +3679,6 @@
             stTd.appendChild(el("span", `badge ${u.banned ? "banned" : isOnline(u) ? "admin" : ""}`, u.banned ? "БАН" : isOnline(u) ? "в сети" : "не в сети"));
             tr.appendChild(stTd);
 
-            // Role cell: OWNER gets dropdown to grant/revoke ADMIN & MODERATOR!
             const roleTd = el("td");
             const targetIsOwner = isOwner(u.email);
             if (targetIsOwner) {
@@ -3369,7 +3703,6 @@
             }
             tr.appendChild(roleTd);
 
-            // Actions cell
             const actTd = el("td");
             actTd.style.display = "flex"; actTd.style.gap = "6px";
             if (!targetIsOwner && canBan(state.profile, u)) {
